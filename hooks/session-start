@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Gives the main agent the plugin's introduction at startup, after /clear and after a
+# compaction. After a compaction it also adds the line that sends the agent to search this
+# session's transcript, with the transcript's exact path: parallel sessions share one
+# project folder, so the agent cannot guess it.
+#
+# Only bash builtins are used: a startup hook can run with an empty PATH
+# (anthropics/claude-code#43127).
+#
+# The script-folder lookup, escape_for_json and emit_json are taken from the session-start
+# hook of obra/superpowers (MIT). Its license text is at the top of run-hook.cmd.
+
+set -euo pipefail
+
+case "$0" in
+  */*|*\\*) script_dir="$(cd "${0%[/\\]*}" && pwd)" ;;
+  *) script_dir="$(pwd)" ;;
+esac
+plugin_root="${CLAUDE_PLUGIN_ROOT:-$(cd "${script_dir}/.." && pwd)}"
+
+hook_input=""
+IFS= read -r -d '' hook_input || true
+
+json_field() {
+  local pattern="\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\""
+  if [[ $hook_input =~ $pattern ]]; then
+    printf '%s' "${BASH_REMATCH[1]}"
+  fi
+}
+
+escape_for_json() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '%s' "$s"
+}
+
+introduction="$(<"${script_dir}/introduction.md")"
+context="$(escape_for_json "$introduction")"
+# The replacements below are in quotes. Without them, bash 5.2 and newer treat backslashes
+# and "&" in the replacement as special, and Windows paths come out broken.
+context="${context//\{plugin_root\}/"$(escape_for_json "$plugin_root")"}"
+
+if [ "$(json_field source)" = "compact" ]; then
+  transcript_path="$(json_field transcript_path)"
+  if [ -n "$transcript_path" ]; then
+    after_compaction="$(escape_for_json "$(<"${script_dir}/introduction-after-compaction.md")")"
+    # The path comes from JSON input, so it is already escaped for JSON.
+    after_compaction="${after_compaction//\{transcript_path\}/"$transcript_path"}"
+    context="${context}\\n\\n${after_compaction}"
+  fi
+fi
+
+# printf goes through cat when cat exists: on Windows the harness can close stdout early,
+# and Git Bash reports that as a write error from printf.
+emit_json() {
+  if command -v cat >/dev/null 2>&1; then
+    printf "$@" | cat
+  else
+    printf "$@"
+  fi
+}
+
+emit_json '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$context"
+exit 0
