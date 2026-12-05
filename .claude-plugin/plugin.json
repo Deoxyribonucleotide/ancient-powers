@@ -1,0 +1,8 @@
+{
+  "name": "ancient-powers",
+  "description": "A process for exceptionally huge features: spec, domain decisions, a checked plan, and a coordinator that runs specialist agents task by task through code checks, QA and the finish.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Mikita Kryhin"
+  }
+}

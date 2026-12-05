@@ -1,0 +1,10 @@
+# Keep LF line endings on every system. Git for Windows turns LF into CRLF on checkout by
+# default, and bash cannot run a script with CRLF: the hook would fail on Windows installs.
+* text=auto eol=lf
+
+# The hook wrapper is read by both cmd and bash, and bash needs LF.
+*.cmd text eol=lf
+hooks/session-start text eol=lf
+skills/executing-the-plan/scripts/task-brief text eol=lf
+
+*.png binary

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!-- Source of docs/safety-rings.png. Written by hand, not built by docs/graphs/render.py. To render it again, from PowerShell (Edge started from Git Bash writes no file):
+     msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2
+            --window-size=1200,708 --screenshot=safety-rings.png safety-rings.html
+     Raise the height if the content grows. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safety rings: where your attention goes</title>
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  .page {
+    width: 1200px;
+    box-sizing: border-box;
+    padding: 40px 40px 40px;
+    background: #ffffff;
+    color: #17212b;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  h1 { margin: 0; font-size: 34px; font-weight: 600; line-height: 1.2; }
+  .lead { margin: 12px 0 0; font-size: 18px; color: #56616c; }
+
+  .diagram { position: relative; height: 484px; margin-top: 40px; }
+  .diagram svg { position: absolute; left: 0; top: 0; }
+
+  .ring-row { position: absolute; left: 500px; width: 620px; }
+  .ring-name { height: 24px; font-size: 20px; font-weight: 600; line-height: 24px; }
+  .ring-name span { font-weight: 400; color: #56616c; }
+  .cells { display: flex; gap: 12px; margin-top: 12px; align-items: stretch; height: 96px; }
+  .cells.tall { height: 120px; }
+  .what {
+    width: 320px; flex-shrink: 0; box-sizing: border-box; padding: 14px 16px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: #ffffff; border: 1px solid #d3d9df; border-radius: 6px;
+  }
+  .you {
+    flex: 1; box-sizing: border-box; padding: 14px 16px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: #1d6f45; color: #ffffff; border-radius: 6px; text-wrap: balance;
+  }
+  .you-plain { flex: 1; padding: 0 16px; display: flex; align-items: center; }
+  .code {
+    margin-top: 10px; padding: 6px 10px;
+    background: #ffffff; color: #17212b; border-radius: 4px;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre;
+  }
+  b { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Safety rings: where your attention goes</h1>
+  <p class="lead">The ring depends on the cost of a mistake, not on the kind of code.<br>The test: if this is wrong, how many later tasks must be redone, and will saved data break?</p>
+
+  <div class="diagram">
+    <svg width="1120" height="484" viewBox="0 0 1120 484" xmlns="http://www.w3.org/2000/svg">
+      <!-- rings: outer = mechanics, middle = logic, center = domain -->
+      <circle cx="200" cy="242" r="200" fill="#ffffff" stroke="#d3d9df" stroke-width="1"/>
+      <circle cx="200" cy="242" r="140" fill="#ffffff" stroke="#1d6f45" stroke-width="2"/>
+      <circle cx="200" cy="242" r="80" fill="#1d6f45"/>
+
+      <g font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="17" font-weight="600" text-anchor="middle">
+        <text x="200" y="78" fill="#17212b">Mechanics</text>
+        <text x="200" y="138" fill="#17212b">Logic</text>
+        <text x="200" y="248" fill="#ffffff">Domain</text>
+      </g>
+
+      <!-- leader lines from each ring to its block -->
+      <g fill="none" stroke="#8b949c" stroke-width="1.25">
+        <polyline points="256.6,185.4 430,12 488,12"/>
+        <polyline points="302,200 488,200"/>
+        <polyline points="318,364 488,364"/>
+      </g>
+    </svg>
+
+    <div class="ring-row" style="top:0">
+      <div class="ring-name">Domain, <span>the center</span></div>
+      <div class="cells tall">
+        <div class="what">Data types, fields, database schema, public API, storage format. A wrong field here breaks every task built on it, and data already saved.</div>
+        <div class="you"><div>You approve each decision. It is shown to you as code, for example:</div>
+          <div class="code">ended_at: datetime | None  # UTC</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ring-row" style="top:188px">
+      <div class="ring-name">Logic, <span>the middle ring</span></div>
+      <div class="cells">
+        <div class="what">The code that uses the domain: rules, flows, calculations. Agents write it and check it.</div>
+        <div class="you">You see it at the pull request review.</div>
+      </div>
+    </div>
+
+    <div class="ring-row" style="top:352px">
+      <div class="ring-name">Mechanics, <span>the outer ring</span></div>
+      <div class="cells">
+        <div class="what">Wiring, internal helper types, plumbing. A mistake here is cheap to fix. Agents do it on their own.</div>
+        <div class="you-plain">You do not read it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

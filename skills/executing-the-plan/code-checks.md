@@ -1,0 +1,88 @@
+# Code checks
+
+Part of the executing-the-plan skill. Its rules bind like the skill itself.
+
+<code_checks>
+The plan marks the blocks of the feature and the tasks of each skeleton. The code checks run
+after each skeleton on that skeleton's code, on the whole branch after the last task, and on
+the fixes after each QA round. If every task of the plan is skeleton, the checks after it
+are the whole-branch checks. Write the `Code checks ... started` line first. Before they
+start, send every local plan change not sent yet to its owning agent: functions, types and
+signatures go to the code-check agents with the code; names go to the naming agent in one
+call. Write `Local plan changes sent: <stage>`.
+
+Two commits mark each stage. The base is where the stage's code begins: for a skeleton, the
+commit before its first task; for the whole branch, the commit the feature started from; for
+a QA round's fixes, the commit before the round's first fix. The start is the tip of the
+branch when the checks begin. Write both in the `Code checks` line.
+
+The code-check agents are the simplifier, the performance check and the reliability check
+for the language of the block's files. Give each of them the spec, the decisions file, the
+plan, the stage and the block (its tasks and files, or the round's fixes), the base commit,
+and a new result file in the working folder for each stage, block and mode. An existing
+result file goes only to the same run started again after a break. The simplifier also gets
+the `seen` lines. The simplifier and the reliability check also get the `Local plan change`
+lines not sent yet, marked as changes made without the plan check.
+
+Order for one block:
+1. The simplifier, in the block mode, or in the fixes mode on a QA round's fixes. It changes
+   the code itself and commits it as its own file says.
+2. The performance and reliability checks at the same time, with the simplifier's result
+   file. They only propose, each into its own file.
+3. Questions in the "For the user" section of any of these results go to the user, with an
+   `Asked user` line. The agent that asked is resumed with the answer: the simplifier makes
+   and commits the change it now chooses, or writes "No change"; a performance or
+   reliability check writes the proposal it now makes, or "No change".
+4. If there are proposals, the simplifier in the proposals mode, with both proposal files
+   and its own result file from step 1. It settles each proposal by the dispute rules, says
+   which rule decided it, and writes the accepted ones to a file.
+Write each step in the `Code checks` line.
+
+A dispute the rules do not settle goes to the user: the two sides and the cost of each.
+Write the user's choice under the dispute in the accepted file, with the `Owner said` line;
+the chosen side's text goes into the task file like an accepted proposal. Each name the
+naming agent changes in the call before the checks, and each decided change from the
+simplifier's "Plan changes", goes into that stage's `Code-check
+fixes` task file for its block, or into a `Fix <n>` item if there are no accepted
+proposals.
+
+The simplifier's "Plan changes" go by `plan-changes.md`. An accepted proposal that changes
+what the plan sets was already decided by the proposals pass: change the plan by step 3 of
+`plan-changes.md` and write the `Plan change applied` line.
+
+On a skeleton, or a feature of one block, one agent per topic reads all the code. With
+several blocks, each topic checks each block with its own agent, and blocks run at the same
+time. Each block's simplifier works in its own copy, made as `parallel-groups.md` says, and
+its commits move to the feature branch before that block's performance and reliability
+checks start. On a conflict, that block's simplifier is resumed on the feature branch to
+redo the conflicting change.
+
+Accepted proposals become a task file, made by the task script. The task file sets the
+test mode of each proposal: one that changes what the program does, such as a new guard on
+a failure, is test first, with the proposal's case as the first test; one that keeps the
+behaviour, such as a faster call, has no test of its own, and the existing tests are its
+proof. The task file goes to one new
+implementer for the pass, or one per block, one after another on the feature branch. On the
+whole branch, after every block's accepted proposals are in, the simplifier in the seams
+mode looks at the whole branch for things solved twice. A bug it reports becomes a
+`Fix <n>` item when the spec says which side is right; otherwise it goes to the user, like a
+QA bug where the spec does not say what is right.
+
+Then run the tests once after all changes. One failing test goes to a new implementer;
+several go first to a research agent, as the main file says. The task reviewer checks all
+the changes, with that task file, the simplifier's reports, the implementer's report, the
+test output file, and the start commit from the `Code checks` line. Tell it the
+simplifier's changes count as asked for: judge them only for broken behaviour.
+
+With no accepted proposals, the simplifier's commits are the `Code-check fixes` item: the
+task script makes its file from the simplifier's reports; run the tests, and the reviewer
+checks them the same way. When the review of the changes is closed and the tests are green,
+write `Code checks ... done`.
+
+After a skeleton's checks, stop and show the user that skeleton, unless every task of the
+plan is skeleton. Write the `Skeleton N seen by user` and `Asked user` lines. Their changes to
+it go as new commits on top, handled like review comments the user brings (the
+receiving-code-review skill), but without the comment agent and the full project checks:
+those come at the finish. When their changes are in, write `Skeleton N: user done`; the next
+task starts after it.
+</code_checks>

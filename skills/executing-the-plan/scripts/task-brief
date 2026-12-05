@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Writes one task file: the plan's header and the text of one piece of work.
+# The implementer gets this file and nothing else from the plan.
+#
+# Usage:
+#   task-brief PLAN_FILE OUT_FILE --task N        a plan task: its "### Task N:" section
+#   task-brief PLAN_FILE OUT_FILE --text FILE     other work (a finding, bug, failure,
+#                                                 proposals, comments): the text in FILE
+#
+# The header is the plan from its top to the "## Files" heading. Without the header the
+# agent has no ticket to commit with.
+
+set -euo pipefail
+
+usage() {
+  echo "usage: task-brief PLAN_FILE OUT_FILE (--task N | --text FILE)" >&2
+  exit 2
+}
+
+[ $# -eq 4 ] || usage
+plan_file=$1
+out_file=$2
+mode=$3
+value=$4
+
+[ -f "$plan_file" ] || { echo "no plan file: $plan_file" >&2; exit 2; }
+grep -q '^## Files[[:space:]]*$' "$plan_file" || {
+  echo "the plan has no '## Files' heading, so its header cannot be cut" >&2
+  exit 3
+}
+
+header=$(awk '/^## Files[[:space:]]*$/ { exit } { print }' "$plan_file")
+
+case "$mode" in
+  --task)
+    [[ $value =~ ^[0-9]+$ ]] || usage
+    work=$(awk -v n="$value" '
+      /^### Task [0-9]+:/ {
+        in_task = ($0 ~ ("^### Task " n ":"))
+      }
+      in_task { print }
+    ' "$plan_file")
+    [ -n "$work" ] || { echo "no '### Task $value:' section in $plan_file" >&2; exit 3; }
+    ;;
+  --text)
+    [ -f "$value" ] || { echo "no text file: $value" >&2; exit 2; }
+    work=$(<"$value")
+    [ -n "$work" ] || { echo "the text file is empty: $value" >&2; exit 3; }
+    ;;
+  *)
+    usage
+    ;;
+esac
+
+mkdir -p "$(dirname "$out_file")"
+printf '%s\n\n## Your task\n\n%s\n' "$header" "$work" > "$out_file"
+echo "wrote $out_file"
