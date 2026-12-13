@@ -21,11 +21,12 @@ guess which state was meant.
 </check_the_state>
 
 <parallel_copies>
-Remove the copies of the feature's parallel tasks whose commits are in the feature branch:
-`git cherry <feature branch> <task branch>` shows no line that starts with `+`, or, for a
-task redone in the feature's copy after a conflict, its `Group moved` line is written. Remove them
-by the rules for working copies, then delete each task branch with `git branch -D`. Do
-this before the fold: after it, the folded commits no longer match the task branches.
+The journal's `Group copy` lines name the copies of parallel tasks and of block simplifiers.
+Remove each such copy whose commits are in the feature branch: `git cherry <feature branch>
+<task branch>` shows no line that starts with `+`. For a task redone in the feature's copy
+after a conflict, its `Group moved` line is the check instead. Remove each copy and its
+branch as the rules for working copies say for a task's copy. Do this before the fold:
+after the fold, the folded commits no longer match the task branches.
 </parallel_copies>
 
 <fold_the_fixups>
@@ -82,9 +83,11 @@ pull request turns out to be merged.
    run `git fetch origin`, then `git merge-tree --write-tree origin/<base branch> <branch>`.
    If it prints the same tree as `git rev-parse origin/<base branch>^{tree}`, everything
    reached the base, after a squash merge too. If not, stop and show the user.
-2. Remove the work's copy by the rules for working copies. The plugin's working folder, the
-   spec and the plan go with it: they are working notes for this work only. Do the same for
-   any copy of its parallel tasks still left.
+2. First, while you are still inside the work's copy, remove every copy that a `Group copy`
+   line names and that is still left, with its branch, as the rules for working copies say
+   for a task's copy. Then remove the work's copy by the rules for working copies. The
+   plugin's working folder, the spec and the plan go with it: they are working notes for
+   this work only.
 3. Delete the local branch with `git branch -D`. A merged branch is safe to delete; `-D` is
    needed because after a squash merge git does not see the commits as merged. Leave the
    branch on the server to the code host or the user.

@@ -147,7 +147,10 @@ Each task holds:
 - **Tests:** the mode, test first, test after or no test of its own, by the testing rules;
   for any mode other than test first, the reason. Which units get their own tests. Each test
   by name with the case it checks and the spec's exact values.
-- **Done when:** the command to run and the result that means it passed.
+- **Done when:** the commands for the task's own tests, the linter and the type checker,
+  and the result that means they passed. Leave out the project's full test suite. The
+  coordinator runs it once after each task, or after each parallel group, and a second run
+  on the same code only costs time.
 </one_task>
 
 <shaping_the_tasks>

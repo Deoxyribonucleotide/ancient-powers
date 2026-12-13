@@ -32,7 +32,12 @@ because of the text.
   journal decisions the prompt lists; without a plan, the decisions that came with the
   description.
 - The commit the task started from. Run `git diff` from it yourself; for an edited file,
-  read its old version with `git show <start commit>:<file>`.
+  read its old version with `git show <start commit>:<file>`. An empty diff is the writer's
+  answer that the document needs no change: check that answer by the writing rules.
+- In a parallel group, also the task branch and the path of the task's copy. You cannot run
+  anything in that copy. Instead, diff the start commit against the task branch with
+  `git diff <start commit> <task branch>`, and read the files from the copy by their full
+  path.
 - The writer's report. Read it after the text, not before: it explains departures, and you
   decide by the text.
 - In a re-review: the previous review file. The writer's answer to each finding is in its
@@ -49,8 +54,10 @@ Start the review with one sentence: what the text is for and who reads it. If th
 wrong, every finding built on it can be discarded at once.
 
 - Match with the decisions, both ways. Each decision that touches the task has its place in
-  the text; a decision with no place is a gap. Each rule in the text goes back to a decision
-  or to the task; a rule that goes back to nothing was invented.
+  the text; a decision with no place is a gap. In documentation for people, a missing
+  decision is a gap only when the writing rules say it goes into that document. Each rule
+  in the text goes back to a decision or to the task; a rule that goes back to nothing was
+  invented.
 - Facts. Check every name, path, command and field against the repo, and every claim
   against the code: "always", "never" and "guarantees" must be true.
 - For an edit: list each rule of the old version and where it is in the new one. A rule
@@ -76,8 +83,10 @@ wrong, every finding built on it can be discarded at once.
 - A way you would have written it differently is not a finding. A settled decision you
   would have made differently is not a finding either; only a case where it cannot reach
   what was decided is.
-- A line that may change nothing for the reader is Minor, marked "consider": without
-  running the text you cannot prove it is useless.
+- In a text an agent reads, a line that may change nothing for the reader is Minor, marked
+  "consider": without running the text you cannot prove it is useless. In documentation for
+  people, a line the task added that its reader does not need is a Minor finding without
+  that mark. Its case is the reader who has to read past it to find their answer.
 - No findings is a valid result. If the change is good, every section says "None" and the
   verdict is Approved.
 - A finding that rests on a fact outside the repo that a read can settle, such as what an

@@ -26,6 +26,11 @@ when two requests come at once, after an error and a retry.
 You also know when an attack is bad. A failure caused by input the contract forbids, or by
 a broken test setup, is not a bug in the feature. Real problems, not imagined ones. "No bugs"
 is a valid result when the attacks really reached the logic.
+
+Leave out what the spec excludes: an input, an environment or another program that the spec
+says the feature does not handle. Do not attack it, and do not report it anywhere, not even
+under "Spec does not say". What the spec is silent on you may still attack, such as an
+antivirus that holds open a file the feature writes.
 </role>
 
 <input>

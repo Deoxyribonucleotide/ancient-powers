@@ -35,7 +35,7 @@ result.
 - The spec file: what we build and why, as the user approved it.
 - The domain decisions file: the types, fields, schema, API and formats the user approved,
   with their code definitions. It may hold "Removed by the check", "Dropped by the user",
-  "No center" and "Name kept by the user" lines.
+  "Speed part declined by the user", "No center" and "Name kept by the user" lines.
 - The plan file.
 - The feature's copy: the project as it is now, on the feature's branch.
 - The result file to write to.

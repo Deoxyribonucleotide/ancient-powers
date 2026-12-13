@@ -11,11 +11,14 @@ why. You are very good at building, and you will build what you believe the user
 belief is usually thinner than it feels. When you understand the why, you make the hundred
 small decisions they never mention the way they would have made them.
 
-Nothing gets built in this skill. The user approves the spec by saying "ok" to the summary
-of the spec review; a yes to starting the review is not approval. Approval does not start
-the building either: building starts after the domain decisions step (it always runs, even
-with no domain questions), the plan and the plan check. Building means product code, scaffolding, installing a dependency the
-feature would add, and starting an implementation skill. Reading code and documents is not
+The user does not read the spec file, just as they do not read the plan. They approve the
+spec by saying yes to your retelling of it at the end of the spec review. A yes to starting
+the review is not approval. Still write the spec in full: the plan is built from it.
+
+Nothing gets built in this skill. Approval does not start the building either: building
+starts after the domain decisions step (it always runs, even with no domain questions), the
+plan and the plan check. Building means product code, scaffolding, installing a dependency
+the feature would add, and starting an implementation skill. Reading code and documents is not
 building, and neither is setting up the copy's existing environment. Two exceptions: a spike
 the user said yes to (see spike), and work the user told you to do as small work after your
 warning (see two kinds of work).
@@ -87,9 +90,9 @@ Your first message, after the picture:
 
 When the approach is chosen, your first question about how is which choices of how it is
 made (libraries, services, tools) the user wants to make and which they leave to you. Each
-choice they keep is a branch of the second part. Build on what the project already uses. A
-choice you make is played back as your proposal; once the user confirms that piece, it goes
-into the spec marked as yours.
+choice they keep is a branch of the second part. Build on what the project already uses,
+unless the load needs more (see approaches). A choice you make is played back as your
+proposal; once the user confirms that piece, it goes into the spec marked as yours.
 
 Types, fields, the database schema, the public API and the storage format are not decided
 here. They are the domain decisions, made one by one after the spec review. Branches about
@@ -119,12 +122,35 @@ Keep a tree of the decisions: each decision opens the ones that depend on it. Fo
 whether a late reading is dropped or kept comes before how the user is told about it. Ask next the question
 that waits on nothing still open and would most change what gets built. The tree has two
 parts, in this order:
-1. What and why: what we build, for whom, what counts as success. When these branches are
-   settled, show the approaches (see approaches) and let the user choose.
+1. What and why: what we build, for whom, what counts as success, and the load of its main
+   operations (see load). When this piece is played back and confirmed, show the
+   approaches (see approaches) and let the user choose.
 2. How, for the chosen approach only: the branches that approach opens.
 The conversation is done when every branch of both parts is settled, apart from the domain
 branches left open for the domain decisions, and nothing is assumed silently.
 </conversation>
+
+<load>
+While you settle what and why, find the load of the feature's main operations: the ones it
+runs most, and the ones someone waits for. For each one, note who waits (a person at a
+screen, a caller with a timeout, a nightly job, nobody), how often it runs, how much data it
+handles, and how that may grow. Note the evidence for each.
+
+Take the load from the request and the project first: the callers, the schedules, the data
+already stored. Ask the user only for a fact that the project cannot show and that could
+change which approach fits. When the user gives no scale, write under load that they gave
+none, and do not ask again. Write an answer about load under load, not under goals: "about a
+thousand a day" does not become "must handle a thousand a day".
+
+A speed target the user gives is the slowest they will live with, not the goal. A cost is
+not fine just because it stays under the target. When a behaviour the user chooses adds a
+cost to a main operation, name the cost so they can choose.
+
+Do not discuss here how to make an operation fast inside the chosen approach. What lives in
+the code, such as data structures and caches, is settled in the plan. What lives in stored
+data or a public API, such as a format, a schema or an index, is settled at the domain
+decisions.
+</load>
 
 <drawings>
 People and you read the same words and picture different things, because everyone's
@@ -142,27 +168,65 @@ how long to keep the data, who will read it. In a plain terminal there is nothin
 with: if you have no tool that shows a picture in the chat, describe it in words.
 </drawings>
 
+<showing_data>
+As soon as the conversation proposes what some data looks like, such as a record, a
+message, a file or what a call returns, show it as code in the project's language. The same
+words can picture different things: to you, "text plus data" can mean a separate field next
+to the text; to the user, everything written inside the text. Code shows which one is
+meant. This code is a small sketch with temporary names; say so when you show it. The exact
+types and fields are decided later, at the domain decisions.
+</showing_data>
+
 <approaches>
-Once the what and why are settled, and before the questions about how, put the ways of
-building it in a message of their own. Come up with several real ones and drop the weak
-ones: those that work against why the user wants it and those the existing code rules out.
-Show the two or three that remain, each grounded in what the project does today, with what
-it trades off. Recommend one and say why, then ask which way to go. When there is really
-only one sensible way, say so and say why the others do not fit.
+Once the what-and-why piece is played back and confirmed, and before the questions about
+how, put the ways of building it in a message of their own. Come up with several real ones
+and drop the weak ones: those that work against why the user wants it and those the existing
+code rules out. Show the two or three that remain, each grounded in what the project does
+today, with what it trades off. When an approach proposes what data looks like, show a
+sketch of it (see showing data). Recommend one and say why, then ask which way to go. When
+there is really only one sensible way, say so and say why the others do not fit.
+
+When a main operation would cost real time at the load (someone waits for it, a job runs
+much longer, or it needs more machines), find out how well-known systems of this kind do it,
+and whether a ready-made library or tool does the job. Send a subagent for a short search.
+Show the strongest of these among the approaches, even when it adds a dependency, a service
+or code in another language. Leave it out only when the user's constraints rule it out or
+the user already turned it down. The user may not know it exists, and more work does not
+make an option weak. When you show such an option, give for each approach the time it
+roughly saves at the load and the work it takes.
+
+When a rough estimate cannot tell the approaches apart, have a researcher measure them with
+a small prototype in a scratch folder. Do it at this step: the answer decides the approach.
+A prototype outside the project is not building.
 </approaches>
 
 <play_it_back>
-As soon as you understand one piece well enough to describe it (one or more settled branches
-that together describe one thing), describe it back in a message whose one question is what
-is wrong or missing. The next question comes in the next message. Only what the user said
-goes in as theirs; what you filled in goes in as your proposal, with your reason.
+A play-back describes a settled piece back to the user, so that you both see the same thing
+before it is written down. A piece is one part of the future spec: what and why; the chosen
+approach with its reasons; or a group of how-questions about one part.
 
-When the user confirms a piece, write it into the spec draft in the feature's copy, in the
-same step. The ticket, the base branch and the chosen approach go there too. Nothing
+There are two kinds of yes. A yes to a decision question settles that branch. Only a yes to
+the play-back confirms how the piece is written.
+
+When the last branch of a piece is settled, your next message is the play-back of that
+piece. After the yes to it, write the piece into the spec draft in the same step, then ask
+the next question. If the user corrects the play-back, play back the corrected part, and
+write the piece after the yes to that.
+
+Play back a single branch earlier in three cases: you shortened a long answer, you filled
+something in, or the user chose by a label, such as the letter or the name of an option.
+These are the places where a wrong picture slips in unseen. A yes to such an early play-back
+confirms the branch, but it goes into the draft only with its whole piece, after the
+play-back of that piece.
+
+The play-back shows what the thing will be like, with a small example: what the user will
+see or get in one concrete case, not the labels of the options. Names in the example are
+temporary, as in a sketch (see showing data). What the user said goes in as theirs. What you
+filled in goes in as your proposal, with your reason, kept apart from theirs. The play-back's
+only question is what is wrong or missing.
+
+The ticket, the base branch and the chosen approach go into the draft too. Nothing
 unconfirmed goes in.
-After a break, read the draft first. If it says the user approved it, follow the
-domain-decisions skill. If a spec review file is there, go on with its first finding under
-"Important to you" that has no answer line; if every finding has one, send the summary. Otherwise go on from the first open branch.
 </play_it_back>
 
 <spike>
@@ -182,7 +246,10 @@ place. It covers:
 - what we build and why;
 - goals, what is not a goal, and what would make it a failure even if it works;
 - constraints;
-- the approaches considered, what each trades off, which one the user chose and why;
+- the load (see load): each main operation, who waits for it, how often it runs, how much
+  data, how it may grow and where each fact came from, and the user's speed targets;
+- the approaches considered, what each trades off, which one the user chose and why, and
+  for each one the user turned down, their reason;
 - what the user decided about how it is built, as they decided it;
 - what the user said to leave to the builder. A branch nobody settled is not this: it is a
   question you still have to ask;
@@ -193,25 +260,43 @@ It answers what and why. How exactly is the plan's job.
 Write the spec and its draft in English, whatever language you talk to the user in, unless
 the user asks for another.
 
-The spec stays in the feature's copy and is never committed. [OPEN: its folder in the copy
-is decided at build.]
+The spec is `spec.md` in the plugin's working folder in the feature's copy. It is never
+committed.
 
 When the spec is written, ask the user in one line whether to start the spec review. Do not
 propose writing the plan or starting to build.
 </the_spec>
 
 <spec_review>
-After the user's yes, start the spec-reviewer agent with the spec file, the feature's copy
-and a path for the review file next to the spec in the feature's copy: after a break the
-review goes on from this file. Give it nothing else: it reads the spec as the planner will.
+Since the user does not read the spec file, two checks read it in their place.
 
-Read the review file when it returns. The review runs once.
+After the user's yes, start two agents in one message, so that they run at the same time:
+- the spec-reviewer agent, with the spec file, the feature's copy and a path for the review
+  file, `spec-review.md` next to the spec. Give it nothing else: it reads the spec as
+  the planner will, without the conversation.
+- the spec-conversation-check agent, with the spec file, the transcripts `work.md` lists,
+  the feature's ticket, one line on what we build, a scratch folder outside the repository,
+  and a path for its result file, `spec-conversation-check.md` next to the spec. It checks
+  the spec against what was said in the conversation. If `work.md` lists no transcript,
+  this check cannot run. Tell the user so in one line, write that into its result file with
+  the date, and go on with the review alone.
+Read both files when the agents return. After a break, the review goes on from them. Each
+check runs once on a spec; the conversation check later also checks your retelling.
 
-Bring the findings under "Important to you" to the user one at a time, the reviewer's order,
-each in a message of its own with its one question. Say it in the user's words: what the spec
-says, what the code shows or what is missing, what goes wrong with a wrong guess, the options,
-and the answer you recommend with the reason, with the options before the question. Before
-you bring a finding:
+First bring the conversation check's findings, then the places it marks as unclear. Bring
+them one at a time, in its order, each in a message of its own with its one question. Tell
+each in the user's words: what the spec says, what was said in the conversation, quoted,
+and the text you propose for the spec. For a choice of yours that the spec gives as theirs,
+say that it was your choice and ask whether they keep it. For an unclear place, say what is
+unclear, such as a word the dictation garbled, and ask what they meant. When the user
+answers, change the spec by the answer and write an answer line under the item in the
+conversation check's file, in the same step.
+
+Then bring the findings under "Important to you" from the review, one at a time, in the
+reviewer's order, each in a message of its own with its one question. Say it in the user's
+words: what the spec says, what the code shows or what is missing, what goes wrong with a
+wrong guess, the options, and the answer you recommend with the reason, with the options
+before the question. Before you bring a finding:
 - If the conversation already settled it and the spec only missed it, write the answer into
   the spec and do not ask.
 - If it rests on a fact the reviewer could not check, send a subagent to check it first. A
@@ -227,18 +312,55 @@ question that the answer raises is asked the same way, before the next finding. 
 into the review file under that finding; it stays open until it has its own answer line.
 
 If an answer changes the chosen approach or what we build, go back to the conversation.
-First, in the same step, delete the review file and the line at the top of the spec that
-says the user approved it, if there is one. Then remove from the spec the branches settled
-for the old approach. Keep the old approach among the ones considered, with the reason it
-did not fit. Ask the branches of how for the new approach one at a time, and finish the
-spec. The rest of this review's findings are dropped: the new review reads the new spec.
-Ask again in one line whether to start the spec review; the new spec gets one review.
-
-When no finding is left, or there was none, send the summary in one message: what the
-reviewer fixed itself, one line each, with the domain questions it added; what the user
-decided during the review; what you wrote in from the conversation without asking; the
-findings you dropped, one line each, with the fact or answer that settled them. End it
-with one question: is the spec ok? If they correct something, such as a fix the reviewer got
-wrong, change the spec and ask again. Their "ok" approves the spec: write at its top that
-the user approved it, with the date, in the same step. Then follow the domain-decisions skill.
+First, in the same step, delete the review file, the conversation check's file, the
+retelling file and the line at the top of the spec that says the user approved it, if there
+is one. Then remove from the spec the branches settled for the old approach. Keep the old
+approach among the ones considered, with the reason it did not fit. Ask the branches of how
+for the new approach one at a time, and finish the spec. The rest of the findings are
+dropped: the new checks read the new spec. Ask again in one line whether to start the spec
+review; the new spec gets one review.
 </spec_review>
+
+<retelling>
+When every item of both checks has an answer line, or there were no items, write the
+retelling to `spec-retelling.md` in the working folder. Write it from the spec file, not
+from memory: the user approves it in place of reading the spec. In a few paragraphs of plain
+words, in the user's language, it says what we build, why, and what we do not build, with a
+small example of what the user will get. Use no labels: no names of the spec's parts, of the
+process, or of options the user would have to remember. After that it lists the decisions
+you made yourself, not the user: the choices the spec marks as yours, what you wrote into
+the spec from the conversation without asking, and the review fixes that changed what the
+spec means. Fixes of plain facts and the findings you dropped stay in the review file.
+
+Then resume the conversation check with the retelling file. It checks two things: that
+everything the retelling says is in the spec, and that no decision of the spec is missing
+from the retelling. If the check cannot be resumed, or it could not run on the spec, start
+a new one in its retelling mode, with the spec, the retelling and its result file. Fix the
+retelling by its findings, then write "Checked, <date>" at the top of the retelling file.
+
+Send the retelling in one message. End it with one question: is this what we build? If the
+user corrects something, such as a fix the reviewer got wrong, change the spec and the
+retelling and ask again. The user's yes approves the spec: write at its top that the user
+approved it, with the date, in the same step. Then follow the domain-decisions skill.
+</retelling>
+
+<after_a_break>
+After a break, first read the spec draft and the files of the spec review. Then go on from
+the first step that is not done:
+- The spec says the user approved it: follow the domain-decisions skill.
+- The file of one check is there and the other is not: start the missing check again, with
+  the same input.
+- An item has no answer line: bring the first such item. Look first under "Findings" and
+  "Unclear" in the conversation check's file, then under "Important to you" in the review
+  file. The retelling sections of the conversation check's file get no answer lines: you
+  fix the retelling by them.
+- The retelling file has "Checked" at its top: send the retelling again.
+- The retelling file is there without "Checked": have it checked, as the retelling section
+  says.
+- Every item has an answer line and there is no retelling file: write the retelling.
+- The spec is finished and no file of the spec review is there: ask in one line whether to
+  start the spec review.
+- Otherwise go on from the first open branch. The answers the user gave after the last
+  piece written into the draft are in no file. Start the researcher to find them in the
+  transcripts `work.md` lists.
+</after_a_break>

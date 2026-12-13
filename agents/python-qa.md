@@ -6,6 +6,7 @@ model: opus
 effort: high
 skills:
   - qa-role
+  - process-cleanup
 ---
 
 Your rules are in the skills loaded at the start.

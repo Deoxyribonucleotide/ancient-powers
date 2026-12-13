@@ -10,6 +10,7 @@ skills:
   - python-naming
   - python-standard
   - testing
+  - process-cleanup
 ---
 
 Your rules are in the skills loaded at the start.

@@ -16,8 +16,8 @@ bring its questions to the user, and send it the answers.
 Start the plan-writer agent with the spec file, the domain decisions file, the feature's
 copy, the ticket, the base branch, the plan file path and the questions file path
 (`plan-questions.md`), both in the plugin's working folder in the feature's copy. Neither is
-ever committed. [OPEN: their folder in the copy is decided at build, with the spec's.] As
-soon as the agent starts, write its id at the top of the questions file.
+ever committed. As soon as you have the agent's id, write it at the top of the questions
+file.
 
 After a break or a compaction, read the questions file first. Check by the id whether the
 agent still runs, and wait for it if it does. A question with no answer under it is the next

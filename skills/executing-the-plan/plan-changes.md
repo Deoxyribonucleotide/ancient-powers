@@ -19,9 +19,14 @@ the `Plan change pending` line when it arrives, and `Plan change sent` when you 
    plan-reliability-check), started in their plan change mode with the spec, the decisions
    file, the plan, the feature's copy, the change and a result file. Performance and
    reliability also get the plan check's simplicity result file; the simplicity pass after
-   them also gets their result file. A question in any of these agents' "For the user"
-   sections goes to the user before the next agent runs; the agent that asked is resumed
-   with the answer and writes the text it changes, or "No plan change". The naming agent is plan-naming-check in its build mode.
+   them also gets their result file. Performance also gets the paths of the files that hold
+   what was settled before it: the plan check's performance file and simplicity verdicts
+   file, the result files of earlier code checks, and the transcripts listed in `work.md`.
+   A "Not checked" item in the result of any of these agents goes to the researcher before
+   the next agent runs, as in the plan check. A question in any of these agents' "For the
+   user" sections goes to the user before the next agent runs; the agent that asked is
+   resumed with the answer and writes the text it changes, or "No plan change".
+   The naming agent is plan-naming-check in its build mode.
 2. Search the plan's later tasks and the spec for the old and new name. Take whether it is
    used outside the task's files, and whether it is public, from the reviewer's or
    implementer's report. It goes to the owning agent if anything is found, if the report

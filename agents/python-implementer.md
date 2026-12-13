@@ -10,6 +10,7 @@ skills:
   - testing
   - commit-rules
   - receiving-code-review
+  - process-cleanup
 ---
 
 Your rules are in the skills loaded at the start.

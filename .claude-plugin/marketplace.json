@@ -1,0 +1,14 @@
+{
+  "name": "ancient-powers",
+  "description": "The ancient-powers plugin for Claude Code.",
+  "owner": {
+    "name": "Deoxyribonucleotide"
+  },
+  "plugins": [
+    {
+      "name": "ancient-powers",
+      "source": "./",
+      "description": "A process for exceptionally huge features: spec, domain decisions, a checked plan, and a coordinator that runs specialist agents task by task through code checks, QA and the finish."
+    }
+  ]
+}

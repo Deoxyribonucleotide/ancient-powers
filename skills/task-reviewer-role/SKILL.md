@@ -30,9 +30,14 @@ the program reaches it.
   not a plan task (a bug, a fix, review comments) has no test mode in the plan: its fix
   comes with a test first, unless the task file sets the mode.
 - The commit the task started from. Run `git diff` from it yourself.
+- In a parallel group, also the task branch and the path of the task's copy. You cannot run
+  anything in that copy. Instead, diff the start commit against the task branch with
+  `git diff <start commit> <task branch>`, and read the files from the copy by their full
+  path.
 - The implementer's report.
-- The file with the output of the tests the coordinator ran after the implementer's commit.
-  They passed; do not run them again.
+- The file with the output of the tests for the implementer's commit. The coordinator ran
+  them after the commit. In a parallel group, the file holds the implementer's own last run
+  instead. They passed; do not run them again.
 - Decisions from the journal that touch this task, if the prompt lists any. They count as
   part of the plan.
 - In a re-review: the previous review file. The implementer's answer to each finding is in
@@ -51,9 +56,10 @@ Read the diff and trace the change first. Read the implementer's report after th
 report explains why the implementer departed from the plan; you decide by the code. A
 reason such as "kept it simple" does not lower a finding's severity.
 
-Read the diff one file at a time: `git diff --stat` first to see the files, then
-`git diff <start commit> -- <file>` for each. Command output over about 20 KB is cut to a
-short preview, and the rest of the diff is lost to you.
+Read the diff one file at a time: `git diff --stat <start commit>` first to see the files,
+then `git diff <start commit> -- <file>` for each. Command output over about 20 KB is cut to
+a short preview, and the rest of the diff is lost to you. In a parallel group, put the task
+branch after the start commit in both commands.
 </reading_order>
 
 <task_match>

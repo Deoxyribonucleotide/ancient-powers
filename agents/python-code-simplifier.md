@@ -15,6 +15,7 @@ skills:
   - python-standard
   - testing
   - commit-rules
+  - process-cleanup
 ---
 
 Your rules are in the skills loaded at the start.

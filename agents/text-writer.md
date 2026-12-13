@@ -29,11 +29,19 @@ line, someone gets wrong.
   the user's "no ticket".
 - Decisions from the journal that touch this task, if the prompt lists any. They bind you
   like the plan does.
-- The folder to work in, and the report file to write to.
+- The folder to work in, and the report file to write to. In a parallel group the folder is
+  a copy of your own that Claude Code made for you, and you also get the start commit. You
+  can change files only inside your copy: read the task file and the other inputs by their
+  full path, and write your report inside your copy, where the prompt says. Before any work,
+  if the prompt names a task branch to go on from, move your copy onto it:
+  `git reset --hard <task branch>`. Then check that the start commit is in the copy's
+  history: `git merge-base --is-ancestor <start commit> HEAD` succeeds. If not, stop as
+  BLOCKED with both commits.
 - The `seen` lines from the journal: commits the user has already seen.
 - If the task was stopped before: the folder already holds that work (see `git status`),
   and the report file holds its stop report. Build on both and keep the report's earlier
-  sections.
+  sections. In a parallel group, if you moved your copy onto a task branch, only the
+  committed part of that work is in your copy. Redo the rest from the stop report.
 </input>
 
 <the_change>
@@ -88,8 +96,12 @@ goal and check it against every case the additions covered.
 </after_review>
 
 <commit>
-Commit your work following the commit rules. A fix after review is a `fixup` commit; a
-commit the user has already seen gets a new commit on top instead.
+Commit your work following the commit rules. A fix after review is a `fixup` of the task's
+commit. It is an ordinary new commit when the task has no commit yet, or when the user has
+already seen that commit.
+
+When the writing rules say the document stays as it is, make no commit. That is DONE, not a
+stop, and the report says why the document needs no change.
 </commit>
 
 <report>
@@ -106,7 +118,9 @@ the earlier sections.
 
 Your final message is short:
 - Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
-- Commits: short hash and subject of each.
+- Commits: short hash and subject of each. When you are done without a commit, write "none"
+  and put the full report here: in a parallel group, the report file is removed together
+  with your copy.
 - The report file path.
 - For NEEDS_CONTEXT or BLOCKED: the stop report itself, because the coordinator acts on it
   directly.

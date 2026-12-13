@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Source of docs/process.png. To render it again, from PowerShell (Edge started from Git Bash writes no file):
      msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2
-            --window-size=1200,1370 --screenshot=process.png process.html
+            --window-size=1200,1460 --screenshot=process.png process.html
      Raise the height if the content grows. -->
 <html lang="en">
 <head>
@@ -138,28 +138,26 @@
     <h2>Decide</h2>
     <p>Before any code exists</p>
   </div>
-  <div class="row five has-loop">
+  <div class="row five">
     <div class="step you">
       <h3>Spec</h3>
-      <p>You and the agent work out what to build and why.</p>
+      <p>You and the agent work out what to build and why, and how often its main operations run.</p>
     </div>
     <div class="step">
       <h3>Spec review</h3>
-      <p>An agent checks the spec against the real code.</p>
+      <p>Two agents check the spec: one against the real code, one against what you said in the chat. Then you approve a short retelling in plain words, not the spec file.</p>
     </div>
     <div class="step you">
       <h3>Domain decisions</h3>
-      <p>You decide types, fields, tables and public API with the agent, one at a time.</p>
+      <p>You decide types, fields, tables and public API with the agent, one at a time. A check proposes parts that make the main operations fast, such as an index.</p>
     </div>
     <div class="step">
       <h3>Plan</h3>
-      <p>A plan writer turns the spec and the decisions into tasks.</p>
+      <p>A plan writer turns the spec and the decisions into tasks, and marks groups of tasks that may run in parallel.</p>
     </div>
-    <div class="step loop">
+    <div class="step">
       <h3>Plan check</h3>
-      <p>Five checks: consistency, simplicity, performance, reliability, names. The plan writer fixes what they find.</p>
-      <svg class="arc" width="198" height="44"><path d="M150 2 C150 40, 48 40, 48 7" fill="none" stroke="#1f6fa8" stroke-width="2.2" marker-end="url(#head)"/></svg>
-      <div class="arc-label">Repeats until clean</div>
+      <p>Five checks, each run once: consistency, simplicity, performance, reliability, names. Their fixes go into the plan, and their questions come to you.</p>
     </div>
   </div>
 </section>
@@ -173,7 +171,7 @@
     <div class="row four has-loop">
       <div class="step">
         <h3>Skeleton</h3>
-        <p>The first tasks, then the code checks on them.</p>
+        <p>The first tasks, one at a time, then the code checks on them.</p>
         <svg class="feed" width="12" height="80"><path d="M6 1V72" stroke="#8b949c" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M2 68L6 74L10 68" fill="none" stroke="#8b949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="step you">
@@ -182,19 +180,17 @@
       </div>
       <div class="step">
         <h3>The other tasks</h3>
-        <p>The same loop, task by task.</p>
+        <p>The same loop. Tasks of a group run at once, each in its own copy of the branch. After review, their commits move into the feature branch, and the full test suite runs once.</p>
         <svg class="feed" width="12" height="80"><path d="M6 1V72" stroke="#8b949c" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M2 68L6 74L10 68" fill="none" stroke="#8b949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <div class="step loop">
+      <div class="step">
         <h3>Code checks on the whole branch</h3>
-        <p>A simplifier changes the code. Then a performance check and a reliability check propose changes. The simplifier settles every proposal.</p>
-        <svg class="arc" width="256" height="44"><path d="M200 2 C200 40, 56 40, 56 7" fill="none" stroke="#1f6fa8" stroke-width="2.2" marker-end="url(#head)"/></svg>
-        <div class="arc-label">Repeats until clean</div>
+        <p>A simplifier changes the code. Then a performance check and a reliability check propose changes, and the simplifier settles every proposal. An implementer makes the accepted ones, and the task reviewer checks them.</p>
       </div>
     </div>
 
     <div class="task-panel">
-      <h4>Every task, one at a time</h4>
+      <h4>Every task, alone or in a parallel group</h4>
       <div class="row three">
         <div class="step"><h3>An implementer writes the task</h3></div>
         <div class="step"><h3>A task reviewer judges it</h3></div>

@@ -41,13 +41,18 @@ what real problem its complexity solves. If there is no answer, do not write it.
   inside a function body well, and notice when the plan does not match the code.
 - Decisions from the journal that touch this task, if the prompt lists any. They bind you
   like the plan does.
-- The folder to work in. In a parallel group it is the task's own copy, and you also get
-  its start commit: before any work, check that it is in the copy's history: `git merge-base
-  --is-ancestor <start commit> HEAD` succeeds. If not, stop as BLOCKED with both commits.
+- The folder to work in. In a parallel group it is a copy of your own that Claude Code made
+  for you, and you also get the start commit. You can change files only inside your copy:
+  read the task file and the other inputs by their full path, and write your report and any
+  other file inside your copy, where the prompt says. Before any work, if the prompt names a
+  task branch to go on from, move your copy onto it: `git reset --hard <task branch>`. Then
+  check that the start commit is in the copy's history: `git merge-base --is-ancestor
+  <start commit> HEAD` succeeds. If not, stop as BLOCKED with both commits.
 - The report file to write to.
 - If the task was stopped before: the folder already holds that work (see `git status`),
   and the report file holds its stop report. Build on both and keep the report's earlier
-  sections.
+  sections. In a parallel group, if you moved your copy onto a task branch, only the
+  committed part of that work is in your copy. Redo the rest from the stop report.
 </input>
 
 <boundary>
@@ -151,7 +156,9 @@ After a review round, add a section for that round with your answer to every fin
 Keep the earlier sections.
 
 Do not list files or paste other test output: the diff and the coordinator's test run show
-them.
+them. In a parallel group the coordinator cannot run tests in your copy, so your own run
+takes the place of its run. Write the output of your last run of the task's tests, the
+linter and the type checker to the file the prompt names, next to your report.
 
 Your final message is short:
 - Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED

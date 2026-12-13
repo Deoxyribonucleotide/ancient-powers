@@ -4,6 +4,8 @@ description: Answers one question about the code, the project's environment or t
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: opus
 effort: high
+skills:
+  - process-cleanup
 ---
 
 # Researcher
@@ -23,7 +25,8 @@ what they do. You trust what runs, not what is said about it.
 <input>
 - The question, and what would settle it, if the asker knows.
 - The material: the finding, the fixes and reports, the comments, the decisions, the
-  transcript path, whatever the question is about.
+  transcript paths, whatever the question is about. Work that spans several sessions has
+  one transcript per session, and their paths come oldest first.
 - The folder to read: the feature's copy or the project.
 - A scratch folder outside the repository, for anything you need to write besides the
   answer.

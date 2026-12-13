@@ -45,9 +45,10 @@ reviews. Write each journal line in the same step as the work it records, never 
 separate step later.
 
 Write a line at every step, so the last lines always show where you are:
-- Before every agent you start: what it is for, its kind, its id and its output file. After
-  you have read its result: one line with what came back. This holds for every agent,
-  including the code-check, QA, comment, naming and research agents.
+- Before every agent you start: what it is for, its kind and its output file. Its id as soon
+  as you have it: at the start for an agent in the background, with its result for one in
+  the foreground. After you have read its result: one line with what came back. This holds
+  for every agent, including the code-check, QA, comment, naming and research agents.
 - Every test run: green, or red with the failing test names.
 - Before every question to the user: `Asked user: <item or stage> - <question>`. Their
   answer: `Owner said: <the same item or stage> - <decision>`. Write an `Owner said` line
@@ -60,8 +61,9 @@ file: `Task N` for a plan task, `Bug <R-n>`, `Code-check fixes <stage> <block>`,
 - `<item>: review round R - closed: <short names>; open: <short names>; not checked:
   <short names>; plan changes: <short names>`. Count rounds, fixes and findings from these
   lines, not from memory.
-- `<item>: complete (<first commit>..<last commit>)`, and `<item>: reopened - <why>` when a
-  complete item goes back to work.
+- `<item>: complete (<first commit>..<last commit>)`, or `<item>: complete (no change)` for a
+  text task that ends without a commit; and `<item>: reopened - <why>` when a complete item
+  goes back to work.
 - `<item>: implementer - <departure from the plan, decision it made itself, disagreement it
   kept, or removal it proposed, and why>`, one line each, copied from its report.
 
@@ -77,11 +79,13 @@ Other lines:
   commit>..<last commit>` when the user opens a pull request or brings its comments. Pass
   the `seen` lines to every implementer and agent that commits after them: a commit the
   user has seen gets no `fixup`.
-- `Group <items>: started - copies <task: path, branch>`, after the move `Group moved: <item> -> <first commit>..<last
-  commit>` with the hashes on the feature branch, and `Group done` after the full run on
-  the feature branch is green.
+- `Group <items>: started`. Then, for each item: `Group copy: <item> - <agent id>, <path>,
+  <branch>` when its agent returns, and a new one when a new agent's copy replaces the old
+  one; after the move, `Group moved: <item> -> <first commit>..<last commit>` with the
+  hashes on the feature branch. Last, `Group done` after the full run on the feature branch
+  is green.
 - `Code checks: <skeleton N, whole branch, or QA round R fixes> <block> - base <commit>,
-  started at <commit> | simplifier done <commit> | proposals in <file> | accepted in <file> | done`,
+  started at <commit> | simplifier done <commit, or "no change"> | proposals in <file> | accepted in <file> | done`,
   `Local plan changes sent: <stage>`, `QA attack folder: <path>`, `QA round R: started at <commit> | <bugs found> | done`, `QA: done`, and
   `Finish: comments done | final run <numbers> | report sent | fixups folded | pushed |
   kept by user | finishing skill done`.
@@ -89,8 +93,9 @@ Other lines:
 After a break or a compaction, read the journal and `git log` before anything else. An item
 with a `complete` line and no later `reopened` line is done: never start it again. For
 every other item and stage, the last line says the next step. A stopped item's uncommitted
-work is in `git status` and its report file. Before you start an agent again, check by its
-id whether it still runs; if it does, wait for it. An `Asked user` line with no matching
+work is in `git status` and its report file. For a task in a parallel group, its work is
+what its task branch holds. Before you start an agent again, check by its id whether it
+still runs; if it does, wait for it. An `Asked user` line with no matching
 `Owner said` means that item waits for the user; the rest goes on as its stage's rule says.
 Then read again the file for where you are:
 - a group without `Group done`: `parallel-groups.md`, and the file of the stage the group
@@ -109,6 +114,8 @@ Then read again the file for where you are:
 </journal>
 
 <one_task>
+For a task of a parallel group, the steps below change as `parallel-groups.md` says: you
+run nothing in the task's copy, and the agent in it writes only in that copy.
 1. Run the task script: it writes the plan's header and the task text into a task file.
    `bash "${CLAUDE_SKILL_DIR}/scripts/task-brief" <plan file> <task file> --task <N>`, or
    `--text <file>` with the text of work that is not a plan task.
@@ -128,11 +135,12 @@ Then read again the file for where you are:
    touch the task, the start commit, the writer's report and the review file; it gets no
    test output.
    Steps 4 to 6 hold for it as for the implementer, with the text checker in the reviewer's
-   place.
+   place. A text writer may return with no commit because the document needs no change. Skip
+   the test run then and start the text checker: its approval stands in for the commit and
+   the green run.
 3. Several small edits of the same kind across files go to one implementer as one task.
-4. After the implementer's commit, run the project's full test command (in a parallel
-   group, the task's own tests, see `parallel-groups.md`) and write its output to a file;
-   keep only the summary. Tests fail: the task goes back to the same implementer
+4. After the implementer's commit, run the project's full test command and write its output
+   to a file; keep only the summary. Tests fail: the task goes back to the same implementer
    with the file. Tests pass: start the task reviewer for the same language, with the task
    file, the report, the test output file, the commit the task started from, the touching
    journal decisions, and a path for the review file.
@@ -144,10 +152,11 @@ Then read again the file for where you are:
    findings were fixed without another review is complete when the tests are green. After
    a reopen, the reviewer gets the item's first start commit.
 
-While a task waits for the user's answer, the tasks after it wait too: its uncommitted work
-is in the feature's copy. Only the other tasks of its parallel group go on, in their own
-copies. Write the question so the user can read it after a break: which task, what is
-asked, the options and what each one changes. Write the `Asked user` line.
+While a task waits for the user's answer, the tasks after it wait too. A task on its own
+keeps its uncommitted work in the feature's copy. A parallel group moves into the feature
+branch only when every task of it is complete. Only the other tasks of its parallel group go
+on, in their own copies. Write the question so the user can read it after a break: which
+task, what is asked, the options and what each one changes. Write the `Asked user` line.
 </one_task>
 
 <findings>

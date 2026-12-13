@@ -32,9 +32,9 @@ ticket". Never make a ticket up and never search for one.
 </ticket>
 
 <where>
-Commit only to the work's own branch: the feature branch, the small work's branch, or a
-parallel task's branch. Never commit to `master`, `main` or the base branch the work
-started from. Push only when the user asks.
+Commit only to the work's own branch: the feature branch, the small work's branch, or the
+branch of the copy Claude Code made for you. Never commit to `master`, `main` or the base
+branch the work started from. Push only when the user asks.
 </where>
 
 <fixes>

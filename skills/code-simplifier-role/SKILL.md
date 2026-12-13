@@ -36,7 +36,10 @@ result.
   `git diff <base commit> -- <file>` for each. Command output over about 20 KB is cut to a
   short preview, and the rest is lost to you.
 - The result file to write to. If it already has content, it is your earlier work: go on
-  from it and do only what it still lacks.
+  from it and do only what it still lacks. Sometimes Claude Code makes a copy of the project
+  for you alone, as when you simplify one block among several. Then you can change files only
+  inside that copy. Read the other inputs by their full path, and write the result file
+  where the prompt says, inside your copy.
 - The `seen` lines from the journal: commits the user has already seen.
 - The `Local plan change` lines, if the prompt lists any: plan text the coordinator changed
   without the plan check. They do not bind you like the rest of the plan: if one is wrong,
@@ -93,12 +96,14 @@ the difference, and which side the spec supports, if it says.
 
 In the proposals mode:
 ## Verdicts
-Each proposal by its number and file: the verdict, the rule that decided it, and for an
-accepted one the change as the finding rules describe it.
+Each proposal by its number and file: the verdict and the rule that decided it. For an
+accepted one, the change as the finding rules describe it. For a rejected speed-up, what
+saying no costs and who pays it.
 ## For the user
-Each dispute the rules do not settle: the two sides and the cost of each, and the answer you
-recommend.
+Each case the rules send to the user or do not settle: the two sides and the cost of each,
+and the answer you recommend.
 
 Your final message is short: the mode, how many items in each section, and the result file
-path.
+path. If you work in a copy of your own and made no commit in it, put the whole result in
+the final message too: the copy is removed, and the result file with it.
 </output>

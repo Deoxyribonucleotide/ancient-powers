@@ -20,10 +20,11 @@ the plan. The files are in English and never committed:
 - `plan-performance-check.md` and `plan-reliability-check.md`
 - `plan-simplicity-verdicts.md`
 - `plan-naming-check.md`
-- `plan-check-agents.md`: as soon as you start or resume an agent of this check, research
-  agents included, add one line with the step, the agent, its mode and its id. "Resume"
-  below means by the last id written there for that agent. The plan writer's id stays at the
-  top of the plan questions file.
+- `plan-check-agents.md`: when you start or resume an agent of this check, research agents
+  included, add one line with the step, the agent and its mode. Add its id as soon as you
+  have it: at the start for an agent in the background, with its result for one in the
+  foreground. "Resume" below means by the last id written there for that agent. The plan
+  writer's id stays at the top of the plan questions file.
 Write progress into these files as it happens, so a break never makes you guess: each answer
 of the user under its question as "Answer: ...", and "Applied" under each text as soon as it
 is in the plan. When you resume an agent, tell it to add to its result file and keep every

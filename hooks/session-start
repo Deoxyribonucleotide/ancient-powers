@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Gives the main agent the plugin's introduction at startup, after /clear and after a
-# compaction. After a compaction it also adds the line that sends the agent to search this
-# session's transcript, with the transcript's exact path: parallel sessions share one
-# project folder, so the agent cannot guess it.
+# Gives the main agent the plugin's introduction at startup, on resume, after /clear and
+# after a compaction, with the exact path of this session's transcript: parallel sessions share one
+# project folder, so the agent cannot guess it. After a compaction it also adds the lines
+# that send the agent to search the transcripts.
 #
 # Only bash builtins are used: a startup hook can run with an empty PATH
 # (anthropics/claude-code#43127).
@@ -44,12 +44,14 @@ context="$(escape_for_json "$introduction")"
 # and "&" in the replacement as special, and Windows paths come out broken.
 context="${context//\{plugin_root\}/"$(escape_for_json "$plugin_root")"}"
 
-if [ "$(json_field source)" = "compact" ]; then
-  transcript_path="$(json_field transcript_path)"
-  if [ -n "$transcript_path" ]; then
+transcript_path="$(json_field transcript_path)"
+if [ -n "$transcript_path" ]; then
+  transcript_note="$(escape_for_json "$(<"${script_dir}/introduction-transcript.md")")"
+  # The path comes from JSON input, so it is already escaped for JSON.
+  transcript_note="${transcript_note//\{transcript_path\}/"$transcript_path"}"
+  context="${context}\\n\\n${transcript_note}"
+  if [ "$(json_field source)" = "compact" ]; then
     after_compaction="$(escape_for_json "$(<"${script_dir}/introduction-after-compaction.md")")"
-    # The path comes from JSON input, so it is already escaped for JSON.
-    after_compaction="${after_compaction//\{transcript_path\}/"$transcript_path"}"
     context="${context}\\n\\n${after_compaction}"
   fi
 fi

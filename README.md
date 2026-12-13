@@ -84,7 +84,7 @@ each one:
 | Ask for a code review | Replaced: each step has its own checking agent |
 | Answer a code review | Kept, shorter: the implementer reads it when it gets findings |
 | Execute the plan without subagents | Removed: ancient-powers always builds through subagents, with a review after each task |
-| Parallel agents | Removed: the coordinator ran agents in parallel without it. One rule stays: agents that change code and run tests each get their own copy |
+| Parallel agents | Removed as a skill: the plan marks the tasks that may run together. One rule stays: agents that change code and run tests each get their own copy |
 | Git worktrees | Rewritten: every piece of work runs in its own copy, without asking |
 | Finish a branch | Rewritten |
 | Write a skill (about 3,000 lines) | Removed: Claude Code has its own official skill for writing skills |
@@ -170,7 +170,7 @@ The loops inside the build, step by step:
 ![Safety rings: you approve the domain, agents check the logic, agents handle the mechanics](docs/safety-rings.png)
 
 Small work, such as a threshold or a prompt edit, skips the spec and the plan, but runs in
-its own working copy and gets the same checks before it counts as done.
+its own working copy and is checked before it counts as done.
 
 Work survives breaks and context compaction. Say "let's continue" after lunch or on Monday,
 and the agent finds the unfinished work and explains where it stands.
@@ -188,10 +188,10 @@ work's copy. To keep them out of your commits, add `.ancient-powers/` to your `.
 | --- | --- |
 | The process: spec, domain decisions, checked plan, coordinator, code checks, QA, comments, finish | ✅ Done |
 | The plugin assembled; its hook and scripts tested | ✅ Done |
-| The first real feature built with it | ⏳ Next |
-| Comparison with superpowers on the same synthetic tasks | 🔜 Planned |
-| Comparison on real work: my sessions with each plugin, in percentages | 🔜 Planned |
-| Other langauges(Rust) support | 🔜 Planned |
+| The first real feature built with it | ✅ Done |
+| Comparison with superpowers on the same synthetic tasks | ⏳ In progress |
+| Real work: how much of the agents' code I had to redo, with superpowers and with ancient-powers | ⏳ In progress |
+| Support for other languages (Rust) | 🔜 Planned |
 
 ## Credits
 
@@ -213,3 +213,18 @@ idea was read in the original and rewritten for this process.
 | [trailofbits/skills](https://github.com/trailofbits/skills) | An answer to every review finding; never weaken the plan to make a finding go away |
 | [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) | A finding that depends on data outside the repository is checked, not dropped |
 | My own skills | A Python code reviewer, which became the Python standard and the review roles. A skill for writing agent prompts, which became the text writer and the text checker |
+
+Some rules are older than any plugin. They come from well-known books, people and practices:
+
+| Source | What came from it |
+| --- | --- |
+| Robert C. Martin, SOLID | Single responsibility: a module has one reason to change |
+| Bertrand Meyer, *Object-Oriented Software Construction* | Command-query separation: a function changes state or returns data, not both |
+| Andrew Hunt and David Thomas, *The Pragmatic Programmer* | DRY: do not repeat yourself |
+| Kent Beck and Extreme Programming | YAGNI ("you aren't gonna need it"): no code the feature does not need. Test first, for logic with a clear contract and for every bug fix |
+| Gamma, Helm, Johnson and Vlissides, *Design Patterns* | Design patterns. The limit is ours: use one only when it makes the task simpler now |
+| Edsger Dijkstra | Separation of concerns. Here it means that HTTP, business rules and storage live apart |
+| Alistair Cockburn | The walking skeleton: first build a small, complete path through every layer |
+| Kelly Johnson, aircraft engineer, usually named as its author | KISS ("keep it simple, stupid"): the simple way comes first |
+| *Software Engineering at Google*, Google's testing blog and style guides | Tests go through the public interface and do not fail on every intended change. How clear a name must be |
+| Jeff Dean's talks on building large systems | Back-of-the-envelope estimates: work out what each option costs before building it |

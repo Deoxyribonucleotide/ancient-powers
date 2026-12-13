@@ -54,9 +54,9 @@ For a feature, small work or a spike:
    `<main folder>/.git/info/exclude`: it works like `.gitignore` but stays on this computer
    and needs no commit.
 6. Mark the copy as this plugin's: make the plugin's working folder `.ancient-powers/` at
-   its root, with a file
-   `work.md` that names the kind of work (feature, small work or spike), the ticket and the
-   base branch.
+   its root, with a file `work.md`. It names the kind of work (feature, small work or
+   spike), the ticket and the base branch. Under "Transcripts" it holds this session's
+   transcript path, as the plugin's introduction says.
 7. Move the session into the copy with the environment's tool for entering an existing
    worktree by path (in Claude Code, `EnterWorktree` with `path`). Without such a tool, work
    in the copy by its full path.
@@ -74,16 +74,30 @@ If the sandbox refuses to make the copy, tell the user and work in the main fold
 </making_a_copy>
 
 <parallel_task_copies>
-The coordinator makes one copy per task of a parallel group. First check `git status` in
-the feature's copy: uncommitted code does not reach the new copies. Every earlier item is
-committed by now, so code changes left there mean something went wrong: find out why
-before the group starts, and do not commit them yourself. The plugin's working folder, the
-spec and the plan are never committed.
+The copies for the tasks of a parallel group are not made with the commands above: a
+session inside the feature's copy is not allowed to add another copy. Instead, Claude Code
+makes a copy for each agent that the coordinator starts with the Agent tool's
+`isolation: "worktree"`, as the executing-the-plan skill says. Each copy starts at the
+commit the session's folder is on. When the session is inside the feature's copy, that is
+the tip of the feature branch.
 
-Then, for each task, from the main folder: `git worktree add -b <feature branch>--task-<N>
-<main folder>/.claude/worktrees/<folder>--task-<N> <feature branch tip commit>`. Install
-the dependencies there the same way; do not run the tests. Give the implementer the copy's
-path and the start commit. These branches are never pushed.
+First check `git status` in the feature's copy: uncommitted code does not reach the new
+copies. Every earlier item is committed by now, so code changes left there mean something
+went wrong: find out why before the group starts, and do not commit them yourself. The
+plugin's working folder, the spec and the plan are never committed. The branches of these
+copies are never pushed.
+
+Remove a task's copy from inside the feature's copy, not by the steps for removing a copy
+below. From the feature's copy, a git command that runs in another folder is refused, such
+as one after `cd <main folder>` or one with `git -C <copy>`. `git worktree remove` and
+`git branch`, run in the feature's copy, work:
+1. `git worktree remove <copy path>`.
+2. `git branch -D <task branch>`. The branch needs `-D`: its commits reached the feature
+   branch by cherry-pick, as new commits, so git does not count it as merged.
+If git refuses to remove the copy because files are left in it, remove it with `--force`.
+Those files are the agent's leftovers, and nothing in the copy is needed any more. Nobody
+but the task's own agent worked in it, its commits were checked before you got here, and
+its report was copied out when the agent returned.
 </parallel_task_copies>
 
 <removing_a_copy>

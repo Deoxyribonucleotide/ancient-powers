@@ -9,7 +9,9 @@ user-invocable: false
 <what_to_ask>
 The best code is the code not written. For each part, ask in this order:
 1. Is it needed at all? Does the spec ask for it, or does something the spec asks for need
-   it?
+   it? A speed-up of a main operation can be needed even when the spec does not name it:
+   judge it by the dispute rules, not by this question. A met speed target is no reason to
+   drop it.
 2. Does the project already have it? Search for a function, class or module that does the
    same job.
 3. Does the standard library or the platform do it?

@@ -80,7 +80,7 @@ the dispute rules and write the verdict:
 - accepted, as proposed;
 - accepted in a simpler form, with the exact new text for every place it changes;
 - rejected, with the rule that decided it;
-- for the user, when the rules do not settle it.
+- for the user, when the rules send it to the user or do not settle it.
 You do not edit the plan in this mode, and an accepted text keeps the rule for tasks that
 run at the same time. When a text no longer matches the plan, write the fitted text under
 the text it fits as "Fitted: ...".
@@ -111,18 +111,19 @@ Each question as the finding rules describe it.
 
 In the proposals mode:
 ## Verdicts
-Each proposal by its number and file: the verdict, the rule that decided it, and for an
-accepted one the texts as the finding rules describe them.
+Each proposal by its number and file: the verdict and the rule that decided it. For an
+accepted one, the texts as the finding rules describe them. For a rejected speed-up, what
+saying no costs and who pays it.
 ## For the user
-Each dispute the rules do not settle: the two sides and the cost of each, each side with
-the texts as the finding rules describe them, or "no change" when that side leaves the plan
-as it is, and the answer you recommend.
+Each case the rules send to the user or do not settle: the two sides and the cost of each,
+each side with the texts as the finding rules describe them, or "no change" when that side
+leaves the plan as it is, and the answer you recommend.
 
 In the plan change mode:
 ## Decision
 Accepted, changed or rejected; the reason; the texts as the finding rules describe them.
 ## For the user
-A dispute the rules do not settle, as in the proposals mode.
+A case the rules send to the user or do not settle, as in the proposals mode.
 
 Your final message is short: the mode, how many items in each section, and the result file
 path.

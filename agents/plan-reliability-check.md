@@ -8,6 +8,7 @@ skills:
   - reliability-rules
   - finding-rules
   - dispute-rules
+  - process-cleanup
 ---
 
 # Plan reliability check

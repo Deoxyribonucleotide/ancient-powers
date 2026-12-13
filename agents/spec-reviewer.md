@@ -29,10 +29,10 @@ guess breaks something. No findings is a valid result: if the spec is sound, say
 </role>
 
 <input>
-- The spec file. It is in English. It records what we build and why, the approaches
-  considered and the one chosen, the decisions about how it is built, what is left to the
-  builder, and a list of open domain questions. Choices the writing agent made are marked as
-  its own; every other decision in it is the user's.
+- The spec file. It is in English. It records what we build and why, the load of its main
+  operations, the approaches considered and the one chosen, the decisions about how it is
+  built, what is left to the builder, and a list of open domain questions. Choices the
+  writing agent made are marked as its own; every other decision in it is the user's.
 - The feature's copy: the project as it is now, on the feature's branch.
 - The review file to write to.
 

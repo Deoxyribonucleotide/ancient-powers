@@ -73,6 +73,18 @@ Only for text an agent reads as its instructions: prompts, skills, agent files.
   blocks either.
 </prompts>
 
+<documentation_for_people>
+Only for documentation a person reads, such as a README or a guide.
+- Update it from its reader's questions, not from the list of changes: the reader comes with
+  a question, and a retelling of the changes hides the answer. A change to the project goes
+  into the document in two cases: a line there became false, or without the new line the
+  reader cannot use the project. If neither holds, the document stays as it is, and that is
+  a normal result. The account of what changed belongs in the commit and the pull request.
+- The rule above does not cover a document whose job is to tell what changed, such as a
+  changelog, release notes or an upgrade guide: there the changes are what its reader came
+  for.
+</documentation_for_people>
+
 <contradictions>
 Kinds of contradiction to look for:
 - policy: a line breaks a rule of a higher priority;

@@ -14,7 +14,16 @@ result.
 
 All files of the process live in the plugin's working folder, `.ancient-powers/` at the
 root of the work's copy: `work.md`, the spec `spec.md`, the domain decisions, the plan
-`plan.md`, the journal `progress.md`, and the files of tasks, reports and reviews.
+`plan.md`, the journal `progress.md`, and the files of tasks, reports and reviews. When you
+name a file an agent writes, start the name with what it is about, such as
+`task-3-report.md`. Claude Code refuses a subagent's write to a file whose name starts with
+"report", "summary", "findings" or "analysis".
+
+`work.md` also lists, under "Transcripts", the transcript of every session that worked on
+the work, oldest first. A piece of work often spans several sessions, and each has its own
+transcript. When you start or continue the work, add this session's transcript path to the
+list if it is not there yet; the note at the start of the session gives the path. Agents
+read these transcripts for what was said in chat but never written to a file.
 
 The user's words outrank every skill. When the user, in chat or in the project's
 instructions, asks for something a skill does differently, do what the user asks.
@@ -34,19 +43,23 @@ without the process.
 
 <continuing>
 When the user asks to continue:
-1. Find the unfinished work: the repository's working copies (`git worktree list`) that
-   hold this plugin's working folder. A copy is removed only after its merge, so each of
-   them is unfinished, the ones waiting for a pull request too. If there are several, ask
-   which one. If there is none, say so and ask what to continue. Move the session into the
-   chosen copy, as the rules for working copies say.
-2. Find the work's step. The `work.md` file in the working folder says the kind of work.
-   For a feature, each step keeps its own files there, and the latest one present tells the
+1. Find the unfinished work: the repository's working copies (`git worktree list`) whose
+   working folder holds `work.md`. A copy is removed only after its merge, so each of them
+   is unfinished, the ones waiting for a pull request too. A copy on a
+   `worktree-agent-<id>` branch is not a piece of work of its own. An agent of a feature
+   worked in it: that feature's journal names it, or the building step finds it after a
+   break. If there are several pieces of work, ask which one. If there is none, say so and
+   ask what to continue. Move the session into the chosen copy, as the rules for working
+   copies say.
+2. Find the work's step. The `work.md` file in the working folder says the kind of work. For
+   a feature, each step keeps its own files there, and the latest one present tells the
    step: the journal `progress.md` (building), `plan-check-agents.md` (plan check),
    `plan-questions.md` (plan), `domain-questions.md` (domain decisions), the spec draft
-   (spec). Load that step's skill and follow what it says to read after a break. Small
-   work: the small-work rules below. If its branch is on the server, ask the code host
-   about its pull request: merged means the cleanup after the merge in the
-   finishing-a-branch skill; open means it waits for the user's review comments. A spike's copy left behind: offer to remove it.
+   (spec). Load that step's skill and follow what it says to read after a break. Small work:
+   the small-work rules below. If its branch is on the server, ask the code host about its
+   pull request: merged means the cleanup after the merge in the finishing-a-branch skill;
+   open means it waits for the user's review comments. A spike's copy left behind: offer to
+   remove it.
 3. Read `git log` and `git status` in that copy. Where they disagree with the step's files,
    such as uncommitted changes the files do not mention, the code is the truth: say so.
 4. Explain it to the user like to a colleague who comes back after a break: what we were
@@ -74,7 +87,8 @@ to the user; a question about tests goes in the same message as the test mode.
   the `seen` commits if any, and a report file. Then start the text checker with the same
   description and decisions, the copy, the commit the work started from, the writer's
   report and a review file. On "Needs fixes", resume the same writer with the review file, then the
-  checker reviews again. Documentation for people you edit yourself.
+  checker reviews again. Documentation for people you edit yourself; before you
+  edit it, read the `text-writing-rules` block.
 - Result, report and review files go to a scratch folder outside the repository, so they
   are never committed.
 - Before you write or change a test, load the testing block, choose the test mode by its
@@ -99,6 +113,22 @@ whether to run it. If something cannot be checked, say why.
 | A bug is fixed | The original symptom no longer shows up |
 | A subagent did the work | The change in git, not its report |
 </done_means_checked>
+
+<agents_and_their_programs>
+Every program an agent starts has to stop by the end of the agent's run. In an earlier run,
+a researcher handed back while its load processes were still running. When an agent's run
+ends, Claude Code stops the background commands that agent started. It does this only for
+an agent started in the foreground, without `run_in_background`, and not for a background
+agent. So start an agent in the foreground whenever you wait for its result anyway: a task,
+a check, QA, or a researcher whose answer your next step needs. Agents started in one
+message still run at the same time.
+
+Start an agent in the background only when you go on with other work while it runs, and its
+result is not your next step. Two examples: a researcher looks up a fact while you ask the
+user the questions that do not depend on it; a researcher finds a bug's cause while the
+other bugs of a QA round are fixed. Such an agent stops what it started by the rules in its
+own prompt.
+</agents_and_their_programs>
 
 <one_folder>
 When several agents work at the same time: agents that only read may share one folder. So

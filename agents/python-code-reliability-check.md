@@ -10,6 +10,7 @@ skills:
   - finding-rules
   - dispute-rules
   - python-standard
+  - process-cleanup
 ---
 
 Your rules are in the skills loaded at the start.
