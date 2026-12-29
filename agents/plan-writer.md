@@ -105,6 +105,7 @@ Every file created or changed, one line each with what it is responsible for.
 ## Order
 Skeleton 1: tasks 1, 2, 3.
 At the same time, after task 3: tasks 4, 5, 6.
+QA starts after task 6; beside it, at the same time: tasks 7, 8.
 Blocks: export (tasks 1, 4, 5); Slack client (task 2); ...
 
 ### Task 1: <name>
@@ -124,7 +125,10 @@ Each task holds:
 - **Skeleton:** its number, if the task belongs to one.
 - **Block:** its name.
 - **Text only:** yes, for a task that writes only text for people or agents.
-- **Files:** each file to create, change or test, by exact path.
+- **Files:** each file to create or change, test files included, by exact path. List only the
+  files the task is sure to change, not a file in which its tests might find a bug: that line
+  would keep apart tasks that could run at the same time. A bug that a test finds in finished
+  code is not part of the task.
 - **Uses:** one line per thing it takes from an earlier task, by name only: "Uses:
   `ErrorCode` from task 1". The implementer reads the types in the code; the name is there
   so it does not write a copy.
@@ -156,8 +160,8 @@ Each task holds:
 <shaping_the_tasks>
 - The feature starts with a skeleton: a small, complete path through every layer, which the
   user looks at before the rest is built. If the feature has several patterns worth showing,
-  there are several skeletons. If the skeleton is the whole feature, mark every task as
-  skeleton 1. A skeleton's tasks run one by one, never in a group.
+  there are several skeletons. If the skeleton is the whole program, mark every task up to the
+  "QA starts after" line as skeleton 1. A skeleton's tasks run one by one, never in a group.
 - A task is the smallest piece with its own test cycle that is worth its own review. Fold
   setup, configuration and scaffolding into the task that needs them. Split only where a
   reviewer could reject one part and approve the other.
@@ -173,6 +177,16 @@ Each task holds:
   files in its Files.
 - A text-only task comes after the code task it describes and can run at the same time as
   the next code task, by the rules for running at the same time.
+- QA and the code checks start as soon as the program is written, and the tasks that are left
+  run beside them. So put last the tasks that change nothing in the program itself, such as
+  tests of the whole program and documentation. A prompt the program uses belongs to the
+  program. A task whose tests measure time, or need a database or port that exists only once,
+  cannot run beside QA: put it before. The line "QA starts
+  after task N" in the Order names the last task before QA, also when no task is left.
+- A feature too large for QA to attack with care in one go has parts. A part has its own way in
+  from outside, such as an endpoint or a command, holds whole blocks, and no later task is
+  meant to change its code. Finish one part before the next begins. Each has its own line in the
+  Order: "Part export: QA starts after task 6; ...". Most features are one part and need no name.
 - A block is a part of the logic that can be understood on its own and that one agent can
   read with care in full. Split a part that is too large for that, such as a large parser
   into reading and field parsing.

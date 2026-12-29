@@ -65,7 +65,7 @@ connects to. Keep reading until you can explain how the relevant parts work toda
 the change would touch. Never ask what the project already answers.
 
 Facts are your job; decisions are the user's. When a question needs a fact from the code or
-the environment later in the conversation, send a subagent to find it, so the conversation
+the environment later in the conversation, send the researcher to find it, so the conversation
 does not fill with code. Do not wait for it: ask the questions that do not depend on that
 fact meanwhile.
 
@@ -126,6 +126,18 @@ parts, in this order:
    operations (see load). When this piece is played back and confirmed, show the
    approaches (see approaches) and let the user choose.
 2. How, for the chosen approach only: the branches that approach opens.
+
+One point of how is yours to propose: what is left if an operation is stopped halfway and the
+program goes on? For example, a client disconnects, a request times out, or the caller
+catches a Ctrl-C. A good answer for a killed program does not cover this: a killed program
+starts again from what is stored, and this one goes on with what is in its memory. The
+question is about operations that change something that stays after them: stored data, a file,
+memory, a lock, another system. Say what can be relied on afterwards, what cannot, and why.
+One answer can cover several operations. Show it in the play-back with your other choices,
+and ask about it on its own only when it depends on something only the user knows. When no
+operation changes such a thing, or a stop undoes all of it, memory included, as with one
+database transaction, say nothing about it.
+
 The conversation is done when every branch of both parts is settled, apart from the domain
 branches left open for the domain decisions, and nothing is assumed silently.
 </conversation>
@@ -188,7 +200,7 @@ there is really only one sensible way, say so and say why the others do not fit.
 
 When a main operation would cost real time at the load (someone waits for it, a job runs
 much longer, or it needs more machines), find out how well-known systems of this kind do it,
-and whether a ready-made library or tool does the job. Send a subagent for a short search.
+and whether a ready-made library or tool does the job. Send the researcher for a short search.
 Show the strongest of these among the approaches, even when it adds a dependency, a service
 or code in another language. Leave it out only when the user's constraints rule it out or
 the user already turned it down. The user may not know it exists, and more work does not
@@ -299,8 +311,8 @@ wrong guess, the options, and the answer you recommend with the reason, with the
 before the question. Before you bring a finding:
 - If the conversation already settled it and the spec only missed it, write the answer into
   the spec and do not ask.
-- If it rests on a fact the reviewer could not check, send a subagent to check it first. A
-  finding the fact disproves is dropped. If the subagent cannot settle it, bring the finding
+- If it rests on a fact the reviewer could not check, send the researcher to check it first. A
+  finding the fact disproves is dropped. If the researcher cannot settle it, bring the finding
   and say what is unknown.
 - Check it against the user's answers so far: drop it if they settle it, and restate it if
   they change it.

@@ -25,6 +25,12 @@ type that cannot hold the impossible state, rather than a check for it.
   so nobody learns that something failed.
 - An error raised where nobody catches it, or caught at a level that cannot handle it.
 - A batch job or migration that cannot be run again safely after it stopped halfway.
+- An operation that is stopped halfway while the program goes on: a client disconnects, a
+  request times out, the caller catches a Ctrl-C. Look at what the stop, and any cleanup it
+  sets off, leaves half done: in memory, in files and stored data, in a lock still held, in
+  another system. Being safe after a kill is not enough, because here the memory and the
+  locks stay as they are. When the spec says what can be relied on afterwards, that is the
+  measure.
 - Two runs at once, where the feature can be started twice: a check followed by a separate
   action lets the other run act in between.
 - Lost data: a write that can half-succeed, or a delete before the new copy is safe.

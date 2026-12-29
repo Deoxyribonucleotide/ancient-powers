@@ -16,6 +16,8 @@ for whom the time is saved: a person who waits, a job that runs longer, or more 
 <rules>
 When a performance or reliability proposal and simplicity pull apart, these rules settle it,
 in this order. Name the rule that decided each case.
+- What the user chose in an answer is settled. Simplicity judges only how the text carries it
+  out, and that it does no more than the user agreed to.
 - A real failure at the system's input against simplicity: reliability wins, if the failure
   would not be noticed in time or the guard is expensive to add later. Lost data, security
   and money always win.

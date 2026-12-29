@@ -8,7 +8,7 @@ p = Page(
     "How one task goes",
     "Every plan task, bug and fix runs this loop. The coordinator only routes the work. "
     "It never reads or changes the code.",
-    1130,
+    1150,
 )
 
 # ---- spine -----------------------------------------------------------------
@@ -61,7 +61,7 @@ p.label(408, 336, 220, "then the implementer goes on", cls="loopink")
 
 # ---- stuck -----------------------------------------------------------------
 FY = 690
-p.frame(40, FY, 500, 400)
+p.frame(40, FY, 500, 420)
 p.wire([(290, 654), (290, FY)])
 p.label(64, FY + 18, 460, '<span class="head">When the fix loop gets stuck, it stops</span>')
 
@@ -81,7 +81,7 @@ p.label(64, y, 460, "Round 3 of review brings new findings. The loop stops.", cl
 p.box(64, y + 28, 230, 60, "<span>The serious ones go to <b>you</b></span>", kind="human")
 
 # ---- other sections ----------------------------------------------------------
-p.frame(580, FY, 580, 400)
+p.frame(580, FY, 580, 420)
 p.wire([(860, SY + SH), (860, FY)])
 p.label(604, FY + 18, 520, '<span class="head">Other sections of the review go elsewhere</span>')
 
@@ -102,10 +102,11 @@ def leaf(col, y, cond, text, kind="agent"):
 
 ly = hy + 32
 leaf(cols[0], ly, "", "A <b>research agent</b> checks it, read-only")
-leaf(cols[1], ly, "Domain question", "<b>You</b>", kind="human")
-leaf(cols[1], ly + 96, "Approach question", "<b>Performance and reliability checks</b>")
-leaf(cols[1], ly + 192, "Naming question", "The <b>naming agent</b>")
-leaf(cols[2], ly, "Bug from an earlier task", "Its own <b>Fix item</b>")
+p.label(cols[1], ly, CW, "The domain, or a name you approved")
+leaf(cols[1], ly + 42, "", "<b>You</b>", kind="human")
+leaf(cols[1], ly + 116, "The approach", "The <b>performance or reliability check</b>")
+leaf(cols[1], ly + 212, "Any other name", "The <b>naming agent</b>")
+leaf(cols[2], ly, "Bug from an earlier task", "Its own <b>fix</b>, in this same loop")
 leaf(cols[2], ly + 96, "Bug in old code", "The <b>final report</b>")
 
 p.render(OUT)

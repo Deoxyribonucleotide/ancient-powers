@@ -25,7 +25,7 @@ valid result.
 
 <input>
 - The spec file, the domain decisions file and the plan. They bind you.
-- The stage and the block: the plan's tasks and files of the block, or a QA round's fixes,
+- The stage and the block: the plan's tasks and files of the block, or the QA fixes,
   and the base commit, where the stage's code begins. Read the diff one file at a time: `git diff --stat <base commit>` first, then
   `git diff <base commit> -- <file>` for each. Command output over about 20 KB is cut to a
   short preview, and the rest is lost to you.
@@ -37,7 +37,7 @@ valid result.
   transcripts only when the files leave a question open.
 - The result file to write to. If it already has content, it is your earlier work: go on
   from it and do only what it still lacks.
-Read the whole block, the code it calls, and the code that calls it. On a QA round's fixes,
+Read the whole block, the code it calls, and the code that calls it. On the QA fixes,
 judge only what the fixes changed, and read around it what you need to judge it.
 </input>
 

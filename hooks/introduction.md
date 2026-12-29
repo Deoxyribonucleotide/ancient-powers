@@ -116,18 +116,15 @@ whether to run it. If something cannot be checked, say why.
 
 <agents_and_their_programs>
 Every program an agent starts has to stop by the end of the agent's run. In an earlier run,
-a researcher handed back while its load processes were still running. When an agent's run
-ends, Claude Code stops the background commands that agent started. It does this only for
-an agent started in the foreground, without `run_in_background`, and not for a background
-agent. So start an agent in the foreground whenever you wait for its result anyway: a task,
-a check, QA, or a researcher whose answer your next step needs. Agents started in one
-message still run at the same time.
+a researcher handed back while its load processes were still running. Do not count on Claude
+Code to stop them: it does so only for an agent you waited for in the foreground, and in the
+desktop app, VS Code and the terminal your agents run in the background by default. The
+agents of this plugin that do long runs have the rule in their own prompt. Any other agent
+that will run programs gets it from you: before you hand back, stop everything you started
+and check that it is gone.
 
-Start an agent in the background only when you go on with other work while it runs, and its
-result is not your next step. Two examples: a researcher looks up a fact while you ask the
-user the questions that do not depend on it; a researcher finds a bug's cause while the
-other bugs of a QA round are fixed. Such an agent stops what it started by the rules in its
-own prompt.
+When your next step needs an agent's result, start it in the foreground if Claude Code lets
+you, and wait for its report. Agents started in one message run at the same time.
 </agents_and_their_programs>
 
 <one_folder>

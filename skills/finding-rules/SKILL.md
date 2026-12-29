@@ -32,6 +32,9 @@ user-invocable: false
   such as a measurement that the cost is many times what was assumed. Name that fact.
   Something the simplicity agent removed on its own, with no verdict, is different: it
   comes back with a concrete scenario, as the dispute rules say.
+- The user's answer counts as they gave it, with the option they chose. What an agent
+  concludes from it, you included, is that agent's conclusion: name it so. It can be a reason
+  like any other, but it does not settle a dispute the way the user's word does.
 - What the program does belongs to the user. A change that skips, caps, drops or filters
   part of what the spec asks for is a question for the user, not a fix.
 - A finding that rests on something the repo cannot show, such as an external service's

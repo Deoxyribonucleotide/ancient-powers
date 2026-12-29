@@ -3,7 +3,8 @@
 Part of the executing-the-plan skill. Its rules bind like the skill itself.
 
 <parallel_groups>
-Tasks run one at a time unless the plan marks a group that may run together. A skeleton
+Tasks run one at a time unless the plan marks a group that may run together. The tasks beside
+a QA round always run as a group (see first_round in `qa.md`). A skeleton
 always runs alone and first. In a group, each implementer works in its own copy of the
 feature branch.
 
@@ -49,8 +50,9 @@ So the steps for one task change:
   its task's tests, the linter and the type checker before it commits. In a group, it also
   writes the output of its last run to a file next to its report. Before you send the task
   to review, read the summary of that file, as you read your own run. If it is red, the task
-  goes back to the same implementer with that file. If it is green, the file goes to the
-  reviewer in place of your test run. It also takes the place of your run when Minor
+  goes back to the same implementer with that file, unless the only failures are tests that
+  the report puts down to a bug in finished code (see findings in the main file). Otherwise
+  the file goes to the reviewer in place of your test run. It also takes the place of your run when Minor
   findings are fixed without another review. A text task has no such file: when its
   writer's commit is there, send the task to the text checker. Your own check is one full
   test run, after every task of the group is moved into the feature branch. If that run is
@@ -83,9 +85,10 @@ another commit. Then tell the user, and meanwhile run the group's tasks one by o
 feature's copy.
 
 When every task of the group is complete, move the commits of each task without a `Group
-moved` line into the feature branch in plan order (for QA bugs, the order QA listed them),
-write the `Group moved` lines with the new hashes, and run the full tests once. Green: write
-`Group done`.
+moved` line into the feature branch in plan order (for QA bugs, by the first bug of each item),
+write the `Group moved` lines with the new hashes, and run the full tests once. If they are
+green, or fail only in tests that a `complete` line names as failing, write `Group
+done`. Those tests are no failure in the rules below either.
 
 Move each task with its own `git cherry-pick`, not a merge. The feature branch then stays a
 plain line of task commits, so at the finish the fix commits can still be folded into them.
@@ -102,9 +105,9 @@ output, and the reviewer reviews it again; write its `reopened` line. When it is
 again, run the full tests and write `Group done`.
 
 A redo or a fix after the move runs in the feature's copy, not in the task's copy: the rest
-of the group is done, so nothing runs beside it. Start the new implementer for it without
-isolation, with the task file and the earlier report. Give it the feature's copy and no start
-commit.
+of the group is done, and a QA round beside it has a copy of its own, so nobody else changes
+files there. Start the new implementer for it without isolation, with the task file and the
+earlier report. Give it the feature's copy and no start commit.
 
 Remove a task's copy once its commits are in the feature branch. The check is that `git
 cherry <feature branch> <task branch>` shows no line that starts with `+`. For a task redone

@@ -40,7 +40,9 @@ fixes go on top as new commits.
    branch onto newer base code and change it.
 3. `git rebase --autosquash <that commit>`. Since git 2.44 this folds the fixups without
    `-i` and opens no editor.
-4. If the rebase stops on a conflict, run `git rebase --abort` and tell the user, with the
+4. If the rebase stops, because of a conflict or because fixups undo their commit completely,
+   run `git rebase --abort`: the branch is back as it was. Leave its commits unfolded, write
+   `Finish: fixups not folded, <why>` instead of the line below, and tell the user, with the
    commits involved.
 5. `git diff <noted commit> HEAD` must be empty: the fold changed history, not code, so the
    final run still holds. If it is not empty, show the user the difference and run all

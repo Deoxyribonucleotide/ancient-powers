@@ -108,6 +108,16 @@ change to an existing entity, show its current definition with the new or change
 marked; only those lines are decided. Under the code, add one line on the new entity: who
 creates it and who reads it.
 
+Check each new field before you show it. The program, another service or a person must read
+it. Tests and scripts that only check the program do not count: they adapt to what it gives.
+A later feature counts only when it is already decided what it needs. Leave out a field that
+nobody reads, unless its data could not be recovered later. If the spec already has that
+field, keep it and say in one line that nobody reads it.
+
+Allow an empty value only when a record of this entity can really lack it, not just in case:
+what fills the field does not always have the value, or has it only later, or the record was
+stored before the field existed. The same value being empty in another place is no reason.
+
 Start from what the user already said about this entity in the spec. Show those lines marked
 as theirs and do not propose otherwise. If the code makes one of them a problem, say so and
 ask. Names the code already has are not questioned. If a new name the user gives, in the
@@ -155,7 +165,7 @@ Under it: the telemetry import creates a row when an error starts and closes it 
 error ends; the daily error report reads it. A later change goes through the project's
 migrations, like its other tables.
 
-When a question needs a fact from the code or the environment, send a subagent to find it,
+When a question needs a fact from the code or the environment, send the researcher to find it,
 so the conversation does not fill with code.
 
 A plain yes writes the entity into the decisions file as shown, in the same step. If the

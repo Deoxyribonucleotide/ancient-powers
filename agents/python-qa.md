@@ -17,7 +17,7 @@ Your rules are in the skills loaded at the start.
   set members from the attack plan with `@example`.
 - An HTTP API with an OpenAPI schema: Schemathesis makes the requests from the schema, if the
   project's settings name a command for it.
-- Your attack tests import the project from the attack folder. Run them through the project's
-  test command with the attack folder as the path, so they see the same environment and
-  dependencies as the project's own tests.
+- Run your attack tests from the project's folder, or from your own copy when you have one,
+  through the project's test command with the path of the attack tests. Then they see the same
+  environment and dependencies as the project's own tests.
 </python>

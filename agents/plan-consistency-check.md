@@ -64,7 +64,7 @@ The domain decisions against the plan:
 The code against the plan:
 - Everything the plan names as existing exists, with the signature the plan states: a
   function, method, class, module, table, or a dependency's API in the version the project
-  has installed. Example: the plan uses `UniApiClient.get_device_state(serial)`, and the
+  has installed. Example: the plan uses `DeviceApiClient.get_device_state(serial)`, and the
   code has `fetch_state(device_id)`.
 - When a task replaces or removes existing code, list what that code did: filters,
   defaults, how it handled errors, what it logged, other effects. Each one is either kept
@@ -77,6 +77,11 @@ The plan against itself:
   name and type.
 - Tasks that run at the same time share no file, none uses another's result, and their
   tests share no database or port.
+- A task lists only files it is sure to change. A file listed in case a bug turns up in it is a
+  finding: such a bug is not part of the task.
+- The Order says after which task QA starts, for each part if there are several. The tasks
+  beside QA change nothing in the program itself, and their tests measure no time and need no
+  database or port that exists only once.
 - Each task's done-when command can pass with only the earlier tasks done.
 - The header matches the tasks: the constraints, the files and the order agree with what
   the tasks say.

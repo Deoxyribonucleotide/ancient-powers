@@ -59,7 +59,9 @@ For a feature, small work or a spike:
    transcript path, as the plugin's introduction says.
 7. Move the session into the copy with the environment's tool for entering an existing
    worktree by path (in Claude Code, `EnterWorktree` with `path`). Without such a tool, work
-   in the copy by its full path.
+   in the copy by its full path. Entering the copy moves this session's transcript to another
+   folder, under the same file name, and can leave an older copy behind. Find the one whose
+   last message is the newest and correct the path in `work.md`.
 8. Install the dependencies with the project's command from its settings or instructions.
    Without one: `uv.lock` means `uv sync`, `poetry.lock` means `poetry install`. For any
    other project, ask the user.

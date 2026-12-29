@@ -48,6 +48,11 @@ tool output. So first make a reading copy in the scratch folder, with a short sc
 language the machine has. The copy holds only the user's messages and the agent's text
 replies to the user, in order, each with its time. Check the copy against the transcript on
 a few messages before you rely on it, then read it in parts.
+- A transcript's path can be out of date: when a session moves to another working copy, Claude
+  Code moves its transcript to another folder and can leave an older copy behind. The file name
+  stays the same. So look for that name in the folders next to the path's own folder too, and
+  read the file whose last message is the newest, by the time written in it: the file's own
+  date can mislead.
 - The talk about this feature starts with the user's request for it. What comes before it
   in a session is other work.
 - A summary written after a compaction shows up as a user message. It is not the user's

@@ -103,7 +103,7 @@ from a dict or a function either.
 
 ```python
 retry_count = 3
-uniapi_client = UniAPIClient(settings)
+device_api_client = DeviceAPIClient(settings)
 cold_tank_temperature_celsius = device.readings["cold_tank_temperature_celsius"]
 ```
 
@@ -140,7 +140,7 @@ the tank had really been that cold.
 Before:
 ```python
 _device_state_cache: dict[str, DeviceState] = {}
-_http_client = httpx.Client(base_url=settings.uniapi_url)
+_http_client = httpx.Client(base_url=settings.device_api_url)
 
 
 def fetch_device_state(device_id: str) -> DeviceState:
@@ -155,7 +155,7 @@ def fetch_device_state(device_id: str) -> DeviceState:
 After:
 ```python
 def fetch_device_state(device_id: str) -> DeviceState:
-    response: httpx.Response = clients.uniapi.get(f"/devices/{device_id}")
+    response: httpx.Response = clients.device_api.get(f"/devices/{device_id}")
     response.raise_for_status()
     return DeviceState.model_validate(response.json())
 ```

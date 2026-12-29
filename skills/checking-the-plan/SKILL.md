@@ -35,11 +35,10 @@ when:
 - step 1: "Fixed by the plan writer" is at the top of the consistency file;
 - step 2: "Done" is at the top of the simplicity file;
 - step 3: both the performance and the reliability file are complete;
-- step 4: the verdicts file is complete, or "No proposals" is at the top of the performance
-  file;
-- step 5: every question in the performance, reliability and verdicts files has an answer,
-  and every question the user answered in the performance and reliability files has a new
-  text or "No plan change" under it;
+- step 4: every question in the performance and reliability files has an answer, and every
+  one the user answered has a new text or "No plan change" under it;
+- step 5: the verdicts file is complete and every question in it has an answer, or "No
+  proposals" is at the top of the performance file;
 - step 6: "Applied to the plan" is at the top of the verdicts file, or of the performance
   file when there is none;
 - step 7: "Done" is at the top of the naming file.
@@ -50,10 +49,12 @@ same mode with the same input and its result file, and tell it to go on from tha
 
 <questions>
 Bring each question for the user one at a time, each in a message of its own, in the user's
-words: the options, then the answer you recommend and why, then the one question. Before you
-bring one, check it against the user's answers so far: drop it if they settle it, with
-"Answer: settled by the answer to <the question>: <the answer>" under it, and restate it if
-they change it.
+words: what it is about, what the spec says about it or that it is silent, the options and
+what each one changes, then the answer you recommend and why, then the one question. It comes
+whole also when you mentioned it or asked it before: the user may not have seen that message,
+or may have forgotten it. Before you bring one, check it against the user's answers so far:
+drop it if they settle it, with "Answer: settled by the answer to <the question>: <the
+answer>" under it, and restate it if they change it.
 - What the program does: write the answer into the spec as the user's decision.
 - A domain decision: settle it as the domain-decisions skill settles one entity, shown as
   code, and write it into the decisions file.
@@ -70,10 +71,19 @@ too. The same holds when a question of the plan writer in step 1 sends the work 
 1. Consistency. Start the plan-consistency-check agent with the spec, the decisions file,
    the plan, the feature's copy and its result file. For each "Not checked" item, start the
    researcher with the item, what would settle it, the feature's copy, a scratch folder
-   outside the repository and an answer file in the working folder; a check that needs
-   access the agent lacks, changes anything outside, or costs money goes to the user. Write
-   its result under the item. An item it confirms is sorted like the other findings, by who
-   settles it; an item it refutes gets "Closed: <its answer>" under it and goes no further.
+   outside the repository and an answer file in the working folder; a check that needs a
+   login or data only the user can give, changes anything outside, or costs money goes to the
+   user. Write the result under the item. An item it confirms is sorted like the other
+   findings, by who settles it; an item it refutes gets "Closed: <the answer>" under it and
+   goes no further.
+   In two cases start no researcher. Write `Ruling: <the item> - <the reason> - <what it costs
+   if wrong>` under the item and into the journal (see next), and go on:
+   - a task of the plan is sure to test it, and no choice in the plan depends on the result.
+     Name the task;
+   - the check needs a disk, a machine or a system that no agent here has, or administrator
+     rights. Name what is missing. But ask the user if a choice in the plan depends on the
+     result, or only this check can show that a promise of the spec or the user holds.
+   "It is unlikely" and "the margin is big" are not reasons.
    Bring the questions for the user. Then resume the plan writer, by the id at the top
    of the plan questions file, with the result file and the user's answers: it fixes its
    findings and the plan by the answers. If it can no longer be resumed, start a new one as
@@ -91,15 +101,15 @@ too. The same holds when a question of the plan writer in step 1 sends the work 
    agents at the same time, each with the spec, the decisions file, the plan, the simplicity
    result file, the feature's copy and its result file. Handle their "Not checked" items as
    in step 1, before step 4.
-4. Verdicts. If either wrote a proposal, resume the simplicity agent in the proposals mode
-   with both result files and the verdicts file. If it can no longer be resumed, start a new
-   one in the proposals mode with the spec, the decisions file, the plan, the feature's copy,
-   both result files, its earlier result file and the verdicts file. With no proposals, write
-   "No proposals" at the top of the performance file.
-5. Questions. Bring the questions for the user from the performance, reliability and
-   verdicts files, in that order. Resume the agent that asked a performance or reliability
-   question with the answer; it writes under the question the exact text it changes, or "No
-   plan change". Such a text counts as accepted.
+4. Questions. Bring the questions for the user from the performance and reliability files, in
+   that order. Resume the agent that asked with the answer; it writes under the question the
+   exact text it changes, or "No plan change".
+5. Verdicts. If there is a proposal, or a text written after an answer, resume the simplicity
+   agent in the proposals mode with both result files and the verdicts file. If it can no
+   longer be resumed, start a new one in the proposals mode with the spec, the decisions file,
+   the plan, the feature's copy, both result files, its earlier result file and the verdicts
+   file. Then bring the questions from the verdicts file. With no proposal and no such text,
+   write "No proposals" at the top of the performance file.
 6. Apply. Write every accepted text into the plan exactly as given, in every place it names,
    and write "Applied" under it. You do not weigh them. If the current text it replaces is
    no longer in the plan, resume the simplicity agent with that text and the plan's current
@@ -115,6 +125,7 @@ too. The same holds when a question of the plan writer in step 1 sends the work 
 When the naming check is done and no question is open, write each answer the user gave in
 this check that is not already in the spec or the decisions file into the journal
 (`progress.md` in the working folder; create it if it is not there), as `Owner said: plan
-check - <the decision>`. Then tell the user in one line that the plan is checked and the
-build starts, and follow the executing-the-plan skill.
+check - <the answer as the user gave it, with the text of the option they chose>`. Then tell
+the user in one line that the plan is checked and the build starts, and follow the
+executing-the-plan skill.
 </next>

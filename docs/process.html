@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Source of docs/process.png. To render it again, from PowerShell (Edge started from Git Bash writes no file):
      msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2
-            --window-size=1200,1460 --screenshot=process.png process.html
+            --window-size=1200,1665 --screenshot=process.png process.html
      Raise the height if the content grows. -->
 <html lang="en">
 <head>
@@ -55,6 +55,13 @@
   .row.four { grid-template-columns: repeat(4, 1fr); }
   .row.three { grid-template-columns: repeat(3, 1fr); }
   .row.has-loop { margin-bottom: 80px; }
+  .row.together { grid-template-columns: calc(3 * (1120px - 3 * var(--col)) / 4 + 2 * var(--col)) 1fr; margin-bottom: 64px; }
+  .row.together > .frame { position: relative; border: 1px solid var(--hair); border-radius: 8px; padding: 16px 20px 20px; }
+  .frame h4 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+  .frame .row { gap: 16px; }
+  .frame .step::after { display: none; }
+  .row.together > .frame::after { top: 20px; }
+  .turn { position: absolute; top: 100%; right: 0; overflow: visible; }
 
   .step {
     position: relative;
@@ -72,7 +79,7 @@
   .step.loop { background: var(--loop-fill); border-color: var(--loop-fill); }
 
   /* arrow to the next step, sits in the gap at title height */
-  .step:not(:last-child)::after {
+  .step:not(:last-child)::after, .row.together > .frame::after {
     content: "";
     position: absolute;
     top: 20px;
@@ -171,7 +178,7 @@
     <div class="row four has-loop">
       <div class="step">
         <h3>Skeleton</h3>
-        <p>The first tasks, one at a time, then the code checks on them.</p>
+        <p>The first tasks, one at a time. Their code is simplified and checked before you see it.</p>
         <svg class="feed" width="12" height="80"><path d="M6 1V72" stroke="#8b949c" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M2 68L6 74L10 68" fill="none" stroke="#8b949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="step you">
@@ -179,26 +186,26 @@
         <p>You see a checked sample of the feature before the rest is built on it.</p>
       </div>
       <div class="step">
-        <h3>The other tasks</h3>
+        <h3>The rest of the program</h3>
         <p>The same loop. Tasks of a group run at once, each in its own copy of the branch. After review, their commits move into the feature branch, and the full test suite runs once.</p>
         <svg class="feed" width="12" height="80"><path d="M6 1V72" stroke="#8b949c" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M2 68L6 74L10 68" fill="none" stroke="#8b949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="step">
-        <h3>Code checks on the whole branch</h3>
-        <p>A simplifier changes the code. Then a performance check and a reliability check propose changes, and the simplifier settles every proposal. An implementer makes the accepted ones, and the task reviewer checks them.</p>
+        <h3>Simplify the whole branch</h3>
+        <p>Once the program is written, an agent called the simplifier makes its code as simple as the job allows.</p>
       </div>
     </div>
 
     <div class="task-panel">
       <h4>Every task, alone or in a parallel group</h4>
       <div class="row three">
-        <div class="step"><h3>An implementer writes the task</h3></div>
+        <div class="step"><h3>An implementer writes the task and commits it</h3></div>
+        <div class="step"><h3>The tests run</h3></div>
         <div class="step"><h3>A task reviewer judges it</h3></div>
-        <div class="step"><h3>Commit</h3></div>
       </div>
       <svg class="arc" style="top:auto; bottom:20px; left:20px" width="792" height="72">
-        <path d="M395 4 C395 46, 121 46, 121 11" fill="none" stroke="#1f6fa8" stroke-width="2.2" marker-end="url(#head)"/>
-        <text x="258" y="64" text-anchor="middle" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#1f6fa8">Findings go back to the implementer until the review is clean</text>
+        <path d="M671 4 C671 46, 121 46, 121 11" fill="none" stroke="#1f6fa8" stroke-width="2.2" marker-end="url(#head)"/>
+        <text x="396" y="64" text-anchor="middle" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#1f6fa8">Findings go back to the implementer</text>
       </svg>
     </div>
   </div>
@@ -207,12 +214,36 @@
 <section class="phase">
   <div class="phase-head">
     <h2>Prove</h2>
-    <p>After the last task</p>
+    <p>Starts as soon as the program is written and simplified</p>
+  </div>
+  <div class="row together">
+    <div class="frame">
+      <h4>At the same time</h4>
+      <div class="row three">
+        <div class="step">
+          <h3>First QA round</h3>
+          <p>QA attacks the program from outside and looks for bugs. It marks each attack on its list, so none is forgotten.</p>
+        </div>
+        <div class="step">
+          <h3>Code checks</h3>
+          <p>A performance check and a reliability check propose changes. The simplifier accepts or rejects each one.</p>
+        </div>
+        <div class="step">
+          <h3>The tasks that are left</h3>
+          <p>Tests of the whole program and documentation, if the plan has them.</p>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <h3>Fix it all together</h3>
+      <p>First the accepted changes, then the bugs. Each fix gets an implementer and a review, like a task.</p>
+      <svg class="turn" width="1120" height="64"><path d="M992 1V22Q992 32 982 32H109Q99 32 99 42V56" fill="none" stroke="#8b949c" stroke-width="1.6"/><path d="M95 53L99 58L103 53" fill="none" stroke="#8b949c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
   </div>
   <div class="row five has-loop" style="margin-bottom:48px">
     <div class="step loop">
-      <h3>QA rounds</h3>
-      <p>QA attacks the feature. Fixes go through an implementer, the reviewer and the code checks. Then QA runs all its attacks again.</p>
+      <h3>Next QA rounds</h3>
+      <p>QA runs all its attacks again, and new bugs are fixed. After the last round, the code checks look at all the fixes once.</p>
       <svg class="arc" width="198" height="44"><path d="M150 2 C150 40, 48 40, 48 7" fill="none" stroke="#1f6fa8" stroke-width="2.2" marker-end="url(#head)"/></svg>
       <div class="arc-label">Repeats until no bugs</div>
     </div>

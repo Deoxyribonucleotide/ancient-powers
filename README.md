@@ -78,7 +78,7 @@ each one:
 
 | Superpowers skill | In ancient-powers |
 | --- | --- |
-| Check before saying "done" | The rule is right, but it rarely fired. Of 39 implementers that reported "tests pass", 4 (10%) had not run the tests after their last edit. Now the coordinator runs the tests itself and reads the git changes, not the agent's report |
+| Check before saying "done" | The rule is right, but it rarely fired. Of 39 implementers that reported "tests pass", 4 (10%) had not run the tests after their last edit. Now the coordinator runs the tests itself and looks for the commit in git, and does not take the agent's word for it |
 | Debugging | Removed: the model debugs well on its own. What stays is the stop after two failed fixes |
 | Test-driven development | Rewritten as the testing rules: the plan picks test first, test after, or no test of its own for each task |
 | Ask for a code review | Replaced: each step has its own checking agent |
@@ -136,7 +136,7 @@ that produced it. In the end it was a scattered system of patches across two pro
 built around the problem instead of fixing it.
 
 ancient-powers is that system rebuilt as one plugin. The process itself changed: decisions
-are made and checked before any code exists, and every piece of work is checked by a fresh
+are made and checked before any code exists, and every task of the plan is checked by a fresh
 agent whose only job is that check. When the same problem survives two fixes, a research
 agent looks for the cause, and a big cause becomes a change to the plan, not another patch.
 
@@ -144,7 +144,7 @@ agent looks for the cause, and a big cause becomes a change to the plan, not ano
 
 ![How a feature goes: decide, build, prove](docs/process.png)
 
-The loops inside the build, step by step:
+The loops inside Build and Prove, step by step:
 
 <details>
 <summary><b>How one task goes</b></summary>
@@ -175,12 +175,18 @@ its own working copy and is checked before it counts as done.
 Work survives breaks and context compaction. Say "let's continue" after lunch or on Monday,
 and the agent finds the unfinished work and explains where it stands.
 
+For now, the agents that write and check code work only with Python.
+
 > 🚨 **Turn off superpowers and other process plugins** in the project where you use this
 > one. They inject their own process at session start, and two processes get in each
 > other's way.
 
 The process keeps its files (spec, plan, journal, reports) in `.ancient-powers/` in the
 work's copy. To keep them out of your commits, add `.ancient-powers/` to your `.gitignore`.
+
+The plugin also sets how the agent talks to you in chat: plain words, messages that make sense
+on their own, no questions it can settle itself. This is an output style, and while the plugin
+is on, it replaces the output style you chose in Claude Code.
 
 ## Roadmap
 
@@ -189,7 +195,7 @@ work's copy. To keep them out of your commits, add `.ancient-powers/` to your `.
 | The process: spec, domain decisions, checked plan, coordinator, code checks, QA, comments, finish | ✅ Done |
 | The plugin assembled; its hook and scripts tested | ✅ Done |
 | The first real feature built with it | ✅ Done |
-| Comparison with superpowers on the same synthetic tasks | ⏳ In progress |
+| [Comparison with superpowers](docs/benchmark.md) on the same synthetic tasks | ⏳ In progress |
 | Real work: how much of the agents' code I had to redo, with superpowers and with ancient-powers | ⏳ In progress |
 | Support for other languages (Rust) | 🔜 Planned |
 

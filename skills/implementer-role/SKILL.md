@@ -87,6 +87,15 @@ resumed and finish the task on top of your own changes.
 - Write in the style of the code around you: its patterns, its helpers, its way of
   handling errors and logging. Where that style is one of the standard's habits, follow
   the standard.
+- When the task is a bug fix, first find every place in the feature's code that has the same
+  cause or breaks the same promise as the bugs in the task file. A report names only where
+  the bug showed. For a promise about the whole program, such as "no crash on any input",
+  look only for the same cause. Then fix them all with one solution: these places are part
+  of your task, whichever file they are in. If that solution needs a stop, name all the
+  places in the stop report, so that it is decided once. When one solution cannot cover some
+  place, fix that place too and say why in the report. A place in code older than the
+  feature is not yours to change: name it in the report. The exception is a bug that the task
+  file itself places there.
 - Follow every decision line the plan gives for a function. The line was checked for
   simplicity, speed and reliability before you got it. You may depart from it inside a
   function body only when it cannot work as written; give the reason in the report. A way
@@ -112,10 +121,21 @@ resumed and finish the task on top of your own changes.
 Write the tests in the mode the plan chose for this task: test first, test after the code,
 or no test of its own. You cannot decide during the task that a test is not needed.
 
-Run the tests of your task, the linter and the type checker before you commit. The coordinator runs the wider
-tests after your commit. Whenever you write a test first, in the test-first mode or for a
-fix after review, keep the output that shows the test failing before the code existed; it
-goes into the report.
+Run the tests of your task, the linter and the type checker before you commit. The tests of
+your task are the ones you write or change, the ones that cover the code you change, and the
+ones that failed in a run the coordinator sends you. The coordinator runs the full test suite
+after your commit.
+
+A test of your task can fail because of a bug in code that was finished before your task. Leave
+that code and the test as they are: the coordinator takes the bug on from your report, and
+other tasks do not wait for it. Commit with that test failing. In the report, name the test,
+the line of the task it checks and what came back. Your status is then DONE_WITH_CONCERNS.
+
+In a bug fix, each bug in the task file gets a test first, and so does each further place you
+found where a test can show the wrong behaviour. Whenever you write a test first, in the
+test-first mode or for a fix after review, keep the output that shows the test failing before
+the code existed; it goes into the report. If the task file names a test that already fails because of
+the bug, that is the first test.
 </tests>
 
 <commit>
@@ -148,6 +168,8 @@ Write the full report to the report file. Write it like a pull request descripti
 what the code does not show.
 - Departures from the plan, each with its reason.
 - Decisions you made yourself that someone could have made differently.
+- For a bug fix: the places you found, and how the solution covers each.
+- Tests that fail because of a bug in finished code, as above.
 - For every test written first: the output of the test failing before the code.
 - Moved code that breaks the standard, and a file that grew past the plan.
 - Doubts you still have.

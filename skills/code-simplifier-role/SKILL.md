@@ -31,7 +31,7 @@ result.
   change in the code: a name, a type, an empty value, an error, a signature, a function,
   class or file, or an approach they set stays as it is. Where one of them is the real
   cause, write it under "Plan changes".
-- The stage and the block: the plan's tasks and files of the block, or a QA round's fixes,
+- The stage and the block: the plan's tasks and files of the block, or the QA fixes,
   and the base commit, where the stage's code begins. Read the diff one file at a time: `git diff --stat <base commit>` first, then
   `git diff <base commit> -- <file>` for each. Command output over about 20 KB is cut to a
   short preview, and the rest is lost to you.
@@ -53,7 +53,7 @@ what the fixes changed, and read around it as far as you need to find the cause.
 
 <modes>
 - Block: the code of one block at a stage. Ask the simplicity questions of every part.
-- Fixes: after a QA round, only the changes the round's fixes made.
+- Fixes: after the QA rounds, only the changes the QA fixes made.
 - Proposals: after the performance and reliability agents, over their proposals only. For
   each one, ask first whether the same gain can be had more simply, then settle it by the
   dispute rules: accepted, accepted in a simpler form, rejected with the rule, or for the

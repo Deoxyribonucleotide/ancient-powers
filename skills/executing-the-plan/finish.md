@@ -3,6 +3,8 @@
 Part of the executing-the-plan skill. Its rules bind like the skill itself.
 
 <finish>
+Start only when no test waits for a fix or for the user's answer any more (see findings in the
+main file). In the final run every failure counts.
 1. Start the comment agent for the language of the branch's files, with the commit the
    feature started from, the spec, the decisions file, the plan, the `seen` lines and its
    result file. Write `Finish: comments done`.
@@ -18,8 +20,10 @@ Part of the executing-the-plan skill. Its rules bind like the skill itself.
      decided` by an agent, and implementer line from the journal;
    - what the simplifier removed, and the old dead code and old problems that the plan check
      and the simplifier found outside the feature;
+   - speed-ups that the plan's simplicity check or the simplifier rejected, each with what
+     saying no costs and who pays it;
    - bugs QA found, old bugs this branch did not bring listed apart;
-   - bugs in old code that reviewers found outside the task;
+   - bugs in old code that reviewers or implementers found outside the task;
    - names the comment agent suggests changing, and plan claims it found the code does
      not hold;
    - QA's "Spec does not say" items and what the user chose for each;

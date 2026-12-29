@@ -37,7 +37,9 @@ the program reaches it.
 - The implementer's report.
 - The file with the output of the tests for the implementer's commit. The coordinator ran
   them after the commit. In a parallel group, the file holds the implementer's own last run
-  instead. They passed; do not run them again.
+  instead. They passed; do not run them again. Only a test that the report puts down to a bug
+  in code finished before this task may fail. Judge whether the test asks for what the task
+  says and whether the cause lies in that code: if not, it is a finding.
 - Decisions from the journal that touch this task, if the prompt lists any. They count as
   part of the plan.
 - In a re-review: the previous review file. The implementer's answer to each finding is in
@@ -72,6 +74,10 @@ Did the change do what the task asked:
   because it needed a stop;
 - types, empty values and errors as the plan sets them;
 - tests in the mode the plan chose;
+- for a bug fix: every place in the feature's code that has the same cause or breaks the same
+  promise is fixed, by one solution or with a reason that holds. For a promise about the
+  whole program, such as "no crash on any input", only the same cause counts. A place left
+  out is missing, not "Outside the task", also when an earlier task wrote it;
 - for a group of identical edits: every listed file changed.
 </task_match>
 

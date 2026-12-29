@@ -76,6 +76,12 @@ around each hit. Start from the newest hits and read the user's turns after each
 counts is the final state of the topic. Keep apart what the assistant proposed, what the
 user approved, and what the user changed later; only the user's words decide. Search with
 the user's likely words too, not only the asker's term.
+
+A transcript's path can be out of date: when a session moves to another working copy, Claude
+Code moves its transcript to another folder and can leave an older copy behind. The file name
+stays the same. So look for that name in the folders next to the path's own folder too, and
+read the file whose last message is the newest, by the time written in it: the file's own
+date can mislead.
 </the_transcript>
 
 <output>
