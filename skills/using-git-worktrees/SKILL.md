@@ -33,6 +33,9 @@ in a submodule. Compare absolute paths: from a subfolder git prints one of them 
 If the session runs in a copy of this plugin for the same work, as after a break, go on in
 it. Any other copy, such as the one the desktop app started the session in, you leave as it
 is: make the work's copy as below, under the main folder.
+
+Claude Code can refuse to make a copy from inside another one, for a spike too. So after
+step 1 below, leave the current copy with `ExitWorktree` and `keep`.
 </already_in_a_copy>
 
 <making_a_copy>
@@ -72,7 +75,9 @@ For a feature, small work or a spike:
 A spike gets a copy from the base branch the same way, and it is removed when the spike
 ends: its files must not reach the feature's commits.
 
-If the sandbox refuses to make the copy, tell the user and work in the main folder.
+If the copy cannot be made, tell the user. If the main folder has uncommitted changes, ask
+the user about them first. Then work in the main folder, on the work's own new branch. Only
+in this case does the main folder leave the base branch.
 </making_a_copy>
 
 <parallel_task_copies>
@@ -105,9 +110,9 @@ its report was copied out when the agent returned.
 <removing_a_copy>
 Remove a copy only when the rule that sends you here says so, and only a copy of this
 plugin.
-1. If the session is inside it, go back to the copy you came from with `EnterWorktree` and
-   its `path` (for a spike: the feature's copy). Only when there is none, use `ExitWorktree`
-   with `keep`. Run the rest from the main folder.
+1. If the session is inside a copy, leave it with `ExitWorktree` and `keep`, and run the
+   rest from the main folder. After step 4, if the work in another copy goes on, such as the
+   feature after a spike, go back to that copy with `EnterWorktree` and its `path`.
 2. List what exists only in the copy: `git -C <copy> status --short --ignored`. Leave out
    what is rebuilt or disposable: the Python environment, caches, build output, the
    plugin's working folder, the spec and the plan. Show the user anything else, such as an

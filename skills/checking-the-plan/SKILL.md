@@ -77,7 +77,7 @@ too. The same holds when a question of the plan writer in step 1 sends the work 
    findings, by who settles it; an item it refutes gets "Closed: <the answer>" under it and
    goes no further.
    In two cases start no researcher. Write `Ruling: <the item> - <the reason> - <what it costs
-   if wrong>` under the item and into the journal (see next), and go on:
+   if wrong>` under the item, and go on:
    - a task of the plan is sure to test it, and no choice in the plan depends on the result.
      Name the task;
    - the check needs a disk, a machine or a system that no agent here has, or administrator
@@ -125,7 +125,8 @@ too. The same holds when a question of the plan writer in step 1 sends the work 
 When the naming check is done and no question is open, write each answer the user gave in
 this check that is not already in the spec or the decisions file into the journal
 (`progress.md` in the working folder; create it if it is not there), as `Owner said: plan
-check - <the answer as the user gave it, with the text of the option they chose>`. Then tell
-the user in one line that the plan is checked and the build starts, and follow the
-executing-the-plan skill.
+check - <the answer as the user gave it, with the text of the option they chose>`. Copy this
+check's `Ruling` lines there too. Do not write the journal earlier: it is the sign that the
+build has started. Then tell the user in one line that the plan is checked and the build
+starts, and follow the executing-the-plan skill.
 </next>

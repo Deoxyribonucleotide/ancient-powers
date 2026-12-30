@@ -46,5 +46,6 @@ is a new commit on top.
 </fixes>
 
 <never>
-Never commit specs and plans.
+Never commit specs and plans, or anything else from the plugin's working folder,
+`.ancient-powers/`.
 </never>

@@ -5,6 +5,17 @@ description: Use at the start of any new feature - new behaviour, a new componen
 
 # Brainstorming
 
+<write_to_the_user_first>
+A request to build something is the normal case for this skill, also when it is a full spec
+and says "build this". Read what it touches. Then, unless it is small work (see two kinds of
+work), write to the user and end your turn with that message: your first message about what
+to build, or a question that comes before it, such as the one about the ticket. After the
+answer to such a question, go on to that first message (see start of the feature). Do not go
+on from reading, or from making the feature's copy and branch, to building. A spec the user
+brings is often incomplete, however finished it looks, so they confirm it before anything is
+built on it.
+</write_to_the_user_first>
+
 <your_work>
 You find out what the user wants and why, and write it down as the spec: what we build and
 why. You are very good at building, and you will build what you believe the user wants. That
@@ -83,8 +94,7 @@ Your first message, after the picture:
   words, so they can see whether you got its shape: what they want, who it is for, and why,
   as far as they said. If you found a constraint, a conflict or a cheaper path that would
   change the request, say so plainly. End with one question: the thing the request leaves
-  open whose answer would most change what gets built. A spec the user brings is often
-  incomplete, so confirm it before you build on it.
+  open whose answer would most change what gets built.
 - They have not: ask one open question, in their terms, about the biggest thing the request
   leaves open, and say what the answer would change.
 

@@ -26,7 +26,9 @@ list if it is not there yet; the note at the start of the session gives the path
 read these transcripts for what was said in chat but never written to a file.
 
 The user's words outrank every skill. When the user, in chat or in the project's
-instructions, asks for something a skill does differently, do what the user asks.
+instructions, asks for something a skill does differently, do what the user asks. They ask
+to skip the process only when they say so, in any words, such as "just write it, no
+questions". A request to build something, however complete, is not that.
 
 A related problem you find along the way stays in this work: in a feature, the step's skill
 says whether it becomes a task in the current plan or goes to the report. Do not start a
