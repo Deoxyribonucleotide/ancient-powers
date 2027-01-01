@@ -208,7 +208,8 @@ A run has no time limit.
   measure: it attacks the code and looks for slow places. And we improved it on a key-value store,
   which may help it in the Redis task.
 - **More work can bring a better result.** A side may do better because it works longer, not because
-  its process is better. So read the results together with time and cost.
+  its process is better. So read the results together with time and cost. We will try to test this
+  at the very end: see [Is it just more work?](early-results.md#is-it-just-more-work).
 - **There are no small tasks.** The smallest takes about 500 lines. The results say nothing about
   bug fixes and small changes.
 - **Small differences may be chance.** The same side can do better or worse on the same task from

@@ -44,6 +44,14 @@ Not everything went well. When a time limit interrupted the program instead of C
 in ten did not open afterwards, with all three. And for almost an hour the agents just waited for
 programs that had already ended.
 
+## Is it just more work?
+
+Maybe. Ancient-powers worked for 16.3 hours and cost $297. Plain Claude and superpowers worked for 22
+minutes and cost a little over $4 each. With the same budget, they might do just as well.
+
+But we can't simply give them that budget: they stop by themselves when they think the work is done. We
+will try to find a fair way to test this at the very end, after the comparison.
+
 ## In real work
 
 On my tasks at work the plugin never runs for 16 hours. These are the features I have built with it so
