@@ -37,7 +37,8 @@ The tasks are of different kinds and sizes. We chose them before any side was tr
 
 Before the comparison, we tried ancient-powers on one more program written from nothing: a key-value
 store of about 2,500 lines. The trial runs showed weak spots in the plugin, and we fixed TBD of
-them. Plain Claude and superpowers ran on it too. This project is not part of the comparison.
+them. Plain Claude and superpowers ran on it too. This project is not part of the comparison, but
+it shows where things are going: see the [early results](early-results.md).
 
 ## Results
 
@@ -68,7 +69,6 @@ The other measures, first the result, then what it took to build it:
 | Hard cases | Share passed of the tests for promises that are easy to break, see [Hard cases](#how-the-code-is-checked) | Higher |
 | Attacks | Share of attacks that broke the code. Attacks that find the same error count as one | Lower |
 | Hidden preferences | Share of the user's unwritten wishes that Claude brought up, one number over all tasks, see [The user](#how-a-run-goes) | Higher |
-| Clean code | Bad marks per 1,000 lines, for example for an unclear name or a needless layer, see [Clean code](#how-the-code-is-checked) | Lower |
 | Claude's own tests | A script plants small bugs in the code that Claude wrote, one at a time. Share of them that its own tests catch. Some of these bugs change nothing that a test can see, so 100% may be impossible | Higher |
 | Speed | Running time of the code, as a multiple of the reference. In the first four tasks, as a multiple of the project before the change | Lower |
 | Size | Lines of code without comments, blank lines and tests, as a multiple of the reference. In the log storage, the reference also has features that the task does not ask for | Lower |
@@ -81,6 +81,22 @@ What each plugin skipped or did only in part:
 
 - superpowers: TBD;
 - ancient-powers: TBD.
+
+### Clean code
+
+Clean code has no number. Two Claude agents ranked the code of three trial runs, one for each side,
+and put ancient-powers last. I looked quickly at three pieces of that code and put ancient-powers
+first. To judge as I do, agents would need the rules that ancient-powers writes code by, and by those
+rules it would surely win.
+
+So [look at the code yourself](clean-code.md): three jobs of the program, each as written by plain
+Claude, by Claude with superpowers and by ancient-powers, with my comments.
+
+Keep in mind that I am the author of ancient-powers. The code comes from the trial runs on the
+key-value store, not from the ten tasks, and we also improved ancient-powers on that store. In its
+own run superpowers was installed, but Claude ignored its instructions and never started its process.
+The README shows
+[the same in my own sessions](../README.md#pressure-worked-on-some-models-not-on-claude).
 
 ## How the code is checked
 
@@ -100,13 +116,6 @@ task and from real bug reports. They are written before the first run, and every
 ones. We tried each attack on code that handles it and on code that does not, and it told them
 apart. Two kinds are shown apart and do not count in the share: cases that the task does not
 mention, and errors that the project had before the feature.
-
-**Clean code** is judged by a model that does not know which side wrote the code. It gives a bad
-mark for an unclear name, a useless comment, a needless layer or check, code that repeats, or a weak
-test. A second agent checks each bad mark. The reference gets marks in the same way, so there is
-something to compare with. A kind of mark counts only if the model is reliable at it: it has to find
-at least 90% of the defects we plant, call at most 10% of clean code bad, and agree with me on at
-least five of six examples of that kind.
 
 The number of tests and attacks in the first two tasks:
 
@@ -195,10 +204,9 @@ A run has no time limit.
   answers it. So the benchmark shows the full cost of questions, but only a part of their value.
 - **Hidden preferences favour a side that asks or writes a lot.** The number shows whether Claude
   finds the open questions, not how good the code is.
-- **The model that judges clean code is Claude too.** It may prefer Claude's own style.
 - **We chose the tasks and the measures.** Ancient-powers has steps for some of the things we
-  measure: it attacks the code, cleans it up and looks for slow places. And we improved it on a
-  key-value store, which may help it in the Redis task.
+  measure: it attacks the code and looks for slow places. And we improved it on a key-value store,
+  which may help it in the Redis task.
 - **More work can bring a better result.** A side may do better because it works longer, not because
   its process is better. So read the results together with time and cost.
 - **There are no small tasks.** The smallest takes about 500 lines. The results say nothing about

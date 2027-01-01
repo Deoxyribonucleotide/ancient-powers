@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clean code</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bar:60px;
+--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#16181c,#e6e8eb);--soft:light-dark(#565c66,#a4abb6);
+--line:light-dark(#d5d8dd,#383d45);--fill:light-dark(#f3f4f6,#20242a);--link:light-dark(#1550b8,#9cc0ff);
+--k:light-dark(#8a2394,#d8a0e6);--s:light-dark(#1b6b3a,#9dd0a4);--c:light-dark(#5d6470,#a3abb8);--n:light-dark(#9a4a00,#f0b27a);--d:light-dark(#0b4fb3,#8ebcff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+header,section,footer{max-width:1272px;margin-inline:auto;padding-inline:16px}
+header{padding-top:32px}
+section{padding-top:48px}
+footer{padding-block:40px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 16px;font-weight:600}
+h2{font-size:23px;line-height:1.25;margin:0 0 8px;font-weight:600}
+h3{font-size:16px;margin:0;font-weight:600}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--link)}
+nav ul{margin:0;padding:0;list-style:none}
+nav a{display:inline-block;padding-block:8px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.say code,p code{padding:1px 4px;border-radius:4px;background:var(--fill);font-size:.88em;overflow-wrap:anywhere}
+.say p:last-child{margin:0}
+code,pre{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;font-variant-ligatures:none}
+
+.bar{display:none}
+.js .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;height:var(--bar);background:var(--bg)}
+.bar small{color:var(--soft);font-size:14px}
+.seg{display:flex}
+button{min-height:44px;padding:6px 16px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:16px;cursor:pointer}
+.seg button+button{margin-inline-start:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button:focus-visible{z-index:1}
+button:hover{background:var(--fill)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.view{display:none;margin-inline-start:auto}
+
+.v{margin-bottom:32px}
+.js .v{margin-bottom:0}
+.js .v:not(.on),.js h3{display:none}
+.say{background:var(--bg);font-size:16px;line-height:1.5}
+.scroll{display:flex;overflow-x:auto;padding-block:12px;border:1px solid var(--line);border-radius:6px}
+pre{margin:0;font-size:14px;line-height:1.55;tab-size:4;flex:none}
+pre code{font-size:inherit}
+.nums{width:48px;padding-inline-end:12px;text-align:right;color:var(--soft);user-select:none}
+.code{padding-inline-end:16px}
+i{font-style:normal}.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c)}.n{color:var(--n)}.d{color:var(--d);font-weight:600}
+
+/* Narrow window: the comment stays under the buttons while the code scrolls below it. */
+@media(max-width:1039px){
+.say{padding-block:4px 12px}
+}
+@media(max-width:1039px) and (min-height:560px){
+.js .say{position:sticky;top:var(--bar);z-index:1;max-height:36dvh;overflow-y:auto}
+}
+/* Wide window: the comment stands beside the code. */
+@media(min-width:1040px){
+.v{display:grid;grid-template-columns:336px minmax(0,1fr);gap:0 24px;align-items:start}
+h3{grid-column:1/-1;margin-bottom:8px}
+.js .say{position:sticky;top:var(--bar);max-height:calc(100dvh - var(--bar));overflow-y:auto}
+}
+@media(min-width:1400px){
+.view{display:flex}
+.side section{max-width:none;padding-inline:24px}
+.side header,.side footer{max-width:none;padding-inline:24px}
+.side .pick,.side .bar small{display:none}
+.side .view{margin-inline-start:0}
+.side .vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);gap:0 24px;height:calc(100dvh - var(--bar) - 16px);min-height:640px}
+.side .v,.side .v:not(.on){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;gap:0;align-items:stretch}
+.side h3{display:block;margin-bottom:4px}
+.side .say{position:static;max-height:none;overflow:visible;padding-bottom:12px;font-size:15px}
+.side .scroll{overflow:auto}
+.side pre{font-size:13px}
+}
+@media(max-width:760px){
+body{font-size:16px}
+header{padding-top:20px}
+h1{font-size:26px}h2{font-size:21px}
+.bar small{display:none}
+.pick{flex:1}.pick button{flex:1 1 auto;padding-inline:4px;font-size:14px;line-height:1.3}
+.say{font-size:15px}
+pre{font-size:13px}.nums{width:36px;padding-inline-end:8px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Clean code</h1>
+<p>The benchmark table has no number for clean code. Here is why.</p>
+<p>The code here comes from three early test runs, which are not part of the benchmark's ten tasks. The task was to write a key-value store in a folder on disk. The runs were plain Claude, Claude with Superpowers, and Claude with my plugin, ancient-powers. In its run Superpowers was installed, but its process never started. At the start of the session it tells Claude outright to use its skills, and Claude ignored those instructions. That's just how it is written: it pushes the model with orders, and in my sessions such orders hardly worked on Claude. I describe this in the README of ancient-powers.</p>
+<p>My own plugin had the same trouble: it skipped its process too. We noticed it by chance, because we describe the tasks for the test runs in great detail. In an earlier run on the same store, version 0.3.0 decided that with everything already spelled out there was nothing left to discuss, and started writing code at once. So we gave it 10 short starts on that task: it skipped its process 8 times, and after the fix in 0.3.1, 0 times out of 10. The code below was written by 0.3.1, with its process.</p>
+<p>First we gave this code to two Claude agents. They did not know who wrote it. They gave plain Claude 7 and 8 out of 10, Superpowers 6 and 7, and my plugin 4 and 4. They criticised the plugin for its size: its code is one and a half times as long as the others', even without descriptions and comments, and its protection against failures is repeated many times.</p>
+<p>Then I compared three pieces of this code myself, with the authors' names hidden. It came out exactly the other way round: the plugin was the best in all three, and plain Claude was the worst in all three.</p>
+<p>It was a "blind" comparison, and the quotes matter. I knew at once which code was the plugin's, because it is written for people and isn't AI slop. It just screams: look, it's me. Only the comparison of the other two was truly blind: those are two pieces of AI slop, and I could not tell which was plain Claude and which was Claude with Superpowers. Picking the best one was as easy as it gets, but deciding which slop was worse took real brainpower. I also skimmed three more pieces, and it's the same there: night and day.</p>
+<p>We did not repeat the scoring with agents. We would have had to give them the same rules that the plugin writes code by, and it would have wiped the floor with the others. You don't even have to guess.</p>
+<p>An agent that reads 300 thousand tokens in 15 seconds does not care what things are called: it sees everything at once anyway. But I'm a human, and later I have to look at this code and understand what is going on. It is the same at work: I look at pull requests written with the plugin, and I have no questions about them at all. My reviews used to mean cleaning out AI slop that drove me mad and rewriting huge chunks of code.</p>
+<p>This is not a detailed senior-level review; I write those differently. I ran my eyes over the code: about five minutes per example, for all three versions together, so about fifteen minutes in total. These are the things that caught my eye. Some things I noticed, some I didn't, and if you dig, you can surely find a lot more here. The pieces are also cut out of a real program, and the rest of the code would answer some of my questions. So read this as a first impression: whether I understand the code at first glance or not.</p>
+<nav aria-label="Examples"><ul>
+<li><a href="#read-value">1. Read one value</a></li>
+<li><a href="#when-to-merge">2. Decide when to merge files</a></li>
+<li><a href="#read-log">3. Read the log after a crash</a></li>
+</ul></nav>
+</header>
+<main>
+<section id="read-value">
+<h2>1. Read one value</h2>
+<p>The code returns the latest saved value of a key, or <code>None</code> if there is no such key.</p>
+<div class="bar">
+<div class="seg pick" role="group" aria-label="Whose code to show"><button data-v="1">Plain Claude</button><button data-v="2">Superpowers</button><button data-v="3">ancient-powers</button></div>
+<small>Keys 1, 2, 3</small>
+<div class="seg view" role="group" aria-label="View"><button data-view="one">One at a time</button><button data-view="side">Side by side</button></div>
+</div>
+<div class="vs">
+<div class="v" data-v="1" data-side="B">
+<h3>Plain Claude</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Plain Claude"><p>Typical AI slop, the kind that used to drive me mad. There are functions <code>_lookup</code> and <code>_runs_lookup</code>, and until you look at the code, you can't tell the difference between them. <code>_lookup</code> creates a variable <code>memtable</code> for some reason, when you could just write <code>if key in self._memtable: return self._memtable[key]</code>. <code>_runs_lookup</code> at least has a decent piece of code in it: we loop from the end, get something from some <code>reader</code>, check it, and return a value or <code>None</code>. But to understand what is going on here, I have to sit and read closely for two or three minutes.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Plain Claude"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</pre><pre class="code"><code><i class="k">def</i> <i class="d">get</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    <i class="s">"""Return the value stored under ``key``, or None if there is none."""</i>
+    self._check_open()
+    <i class="k">if</i> type(key) <i class="k">is</i> <i class="k">not</i> bytes:
+        <i class="k">raise</i> TypeError(<i class="s">f"key must be bytes, not </i>{type(key).__name__}<i class="s">"</i>)
+    <i class="k">if</i> <i class="k">not</i> <i class="n">1</i> &lt;= len(key) &lt;= MAX_KEY_SIZE:
+        <i class="k">return</i> <i class="k">None</i>
+    <i class="k">with</i> self._lock:
+        self._check_open()
+        self._drain_released()
+        <i class="k">return</i> self._lookup(key)
+
+
+<i class="k">def</i> <i class="d">_lookup</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    memtable = self._memtable
+    <i class="k">if</i> key <i class="k">in</i> memtable:
+        <i class="k">return</i> memtable[key]
+    <i class="k">return</i> self._runs_lookup(key)
+
+
+<i class="k">def</i> <i class="d">_runs_lookup</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    <i class="k">if</i> <i class="k">not</i> self._runs:
+        <i class="k">return</i> <i class="k">None</i>
+    h = key_hash(key)
+    <i class="k">for</i> reader <i class="k">in</i> reversed(self._runs):
+        found, value = reader.get(key, h)
+        <i class="k">if</i> found:
+            <i class="k">return</i> value
+    <i class="k">return</i> <i class="k">None</i></code></pre></div>
+</div>
+<div class="v" data-v="2" data-side="C">
+<h3>Superpowers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Superpowers"><p>This one ended up in the middle simply by elimination: plain Claude's code was the one I liked least.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Superpowers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</pre><pre class="code"><code><i class="k">def</i> <i class="d">get</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    <i class="s">"""Return the value stored under ``key``, or None."""</i>
+    _check_key(key)
+    _check_key_size(key)
+    <i class="k">with</i> self._lock:
+        self._check_open()
+        <i class="k">return</i> self._lookup(key)
+
+
+<i class="k">def</i> <i class="d">_lookup</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    memory = self._memory
+    <i class="k">if</i> key <i class="k">in</i> memory:
+        <i class="k">return</i> memory[key]
+    tables = self._tables
+    <i class="k">if</i> <i class="k">not</i> tables:
+        <i class="k">return</i> <i class="k">None</i>
+    h = key_hash(key)
+    <i class="k">for</i> table <i class="k">in</i> reversed(tables):
+        value = table.get(key, h)
+        <i class="k">if</i> <i class="k">not</i> isinstance(value, Missing):
+            <i class="k">return</i> value
+    <i class="k">return</i> <i class="k">None</i></code></pre></div>
+</div>
+<div class="v" data-v="3" data-side="A">
+<h3>ancient-powers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: ancient-powers"><p>You can see at once that this is my plugin. I read the description, and it says in plain human language what the function does and which errors it raises. The name <code>_find_current_value</code> already hints that it will look for the current value, and the description explains the rest. It's as if a normal developer wrote it for another person.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: ancient-powers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41</pre><pre class="code"><code><i class="k">def</i> <i class="d">get</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    <i class="s">"""Returns the latest value of key, or None if the key is absent or deleted.</i>
+
+<i class="s">    Raises:</i>
+<i class="s">        StoreClosedError: the store is closed, or was opened in another process.</i>
+<i class="s">        OSError: the store is refused, chained to the failure that refused it.</i>
+<i class="s">        CorruptionError: a block read for the key is damaged.</i>
+<i class="s">        RuntimeError: this thread is already inside a call of this store.</i>
+<i class="s">    """</i>
+    self._check_process()
+    marker = self._calls_in_progress
+    <i class="k">if</i> marker.inside:
+        <i class="k">raise</i> RuntimeError(REENTRANT_CALL_MESSAGE)
+    state_lock = self._state_lock
+    <i class="k">try</i>:
+        marker.inside = <i class="k">True</i>
+        state_lock.acquire()
+        self._check_usable()
+        <i class="k">return</i> self._find_current_value(key)
+    <i class="k">finally</i>:
+        marker.inside = <i class="k">False</i>
+        <i class="k">try</i>:
+            state_lock.release()
+        <i class="k">except</i> RuntimeError:
+            <i class="k">pass</i>
+
+
+<i class="k">def</i> <i class="d">_find_current_value</i>(self, key: bytes) -&gt; bytes | <i class="k">None</i>:
+    <i class="s">"""Returns the value get would return: the memtable's, else the newest sorted file's.</i>
+
+<i class="s">    Raises:</i>
+<i class="s">        CorruptionError: a block read for the key is damaged.</i>
+<i class="s">    """</i>
+    <i class="k">if</i> key <i class="k">in</i> self._memtable:
+        <i class="k">return</i> self._memtable[key]
+    digest = key_digest(key)
+    <i class="k">for</i> sorted_file <i class="k">in</i> self._sorted_files:
+        value = sorted_file.find(key, digest)
+        <i class="k">if</i> value <i class="k">is</i> <i class="k">not</i> NO_ENTRY:
+            <i class="k">return</i> value
+    <i class="k">return</i> <i class="k">None</i></code></pre></div>
+</div>
+</div>
+</section>
+<section id="when-to-merge">
+<h2>2. Decide when to merge files</h2>
+<p>After a write, the code decides whether it is time to merge the sorted files, and which of them. In plain Claude's version, the check for a full log is in the calling code, which is not shown here.</p>
+<div class="bar">
+<div class="seg pick" role="group" aria-label="Whose code to show"><button data-v="1">Plain Claude</button><button data-v="2">Superpowers</button><button data-v="3">ancient-powers</button></div>
+<small>Keys 1, 2, 3</small>
+<div class="seg view" role="group" aria-label="View"><button data-view="one">One at a time</button><button data-view="side">Side by side</button></div>
+</div>
+<div class="vs">
+<div class="v" data-v="1" data-side="B">
+<h3>Plain Claude</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Plain Claude"><p>The function <code>_merge_tiers</code>: it is not clear what it does. There is a <code>while</code> loop inside, and I need about five minutes to read it line by line and run it in my head. Then comes <code>_check_garbage</code>. What garbage, if we are deciding when to merge files? It counts some <code>total</code>, then calls "compact all", which has some <code>_rotate</code> and a merge in it. Neither <code>_merge_tiers</code> nor <code>_check_garbage</code> has a description.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Plain Claude"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</pre><pre class="code"><code><i class="k">def</i> <i class="d">_merge_tiers</i>(self) -&gt; <i class="k">None</i>:
+    runs = self._runs
+    <i class="k">if</i> len(runs) &lt; <i class="n">2</i>:
+        <i class="k">return</i>
+    first = len(runs) - <i class="n">1</i>
+    newer = runs[first].size
+    <i class="k">while</i> first &gt; <i class="n">0</i> <i class="k">and</i> runs[first - <i class="n">1</i>].size &lt;= _TIER_RATIO * newer:
+        first -= <i class="n">1</i>
+        newer += runs[first].size
+    <i class="k">if</i> first &lt; len(runs) - <i class="n">1</i>:
+        self._merge(first)
+
+
+<i class="k">def</i> <i class="d">_check_garbage</i>(self) -&gt; <i class="k">None</i>:
+    total = sum(r.size <i class="k">for</i> r <i class="k">in</i> self._runs)
+    <i class="k">if</i> total &gt; <i class="n">2</i> * self._live + <i class="n">2</i> * self._limit + _GARBAGE_SLACK:
+        self._compact_all()
+
+
+<i class="k">def</i> <i class="d">_compact_all</i>(self) -&gt; <i class="k">None</i>:
+    <i class="k">if</i> self._memtable:
+        self._rotate(new_log=self._log_num <i class="k">is</i> <i class="k">not</i> <i class="k">None</i>)
+    <i class="k">if</i> self._runs:
+        self._merge(<i class="n">0</i>)</code></pre></div>
+</div>
+<div class="v" data-v="2" data-side="C">
+<h3>Superpowers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Superpowers"><p>The function is called <code>_maintain</code>. Maintain what? My self-esteem? The second line is already <code>assert self._log is not None</code>: what is <code>self._log</code>, what do we expect here, go read on and work out why it was written. But this one is a little better than plain Claude: <code>_merge_tiers</code> has a short description, so I at least understand that the tables must go from old to new, each in a smaller size class than the one before. And the code is split into functions with more or less clear names: <code>_size_class</code>, <code>_disk_estimate</code>, <code>_budget</code>.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Superpowers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</pre><pre class="code"><code><i class="k">def</i> <i class="d">_maintain</i>(self) -&gt; <i class="k">None</i>:
+    <i class="k">assert</i> self._log <i class="k">is</i> <i class="k">not</i> <i class="k">None</i>
+    <i class="k">if</i> self._log.size &gt;= self._limit:
+        self._flush()
+        self._merge_tiers()
+        <i class="k">if</i> self._disk_estimate() &gt; self._budget(<i class="n">2</i>):
+            self._compact_all()
+    <i class="k">if</i> self._disk_estimate() &gt; self._budget(<i class="n">3</i>):
+        self._compact_all()
+
+
+<i class="k">def</i> <i class="d">_merge_tiers</i>(self) -&gt; <i class="k">None</i>:
+    <i class="s">"""Keep table sizes strictly decreasing by size class, oldest to newest."""</i>
+    tables = self._tables
+    <i class="k">while</i> len(tables) &gt;= <i class="n">2</i> <i class="k">and</i> self._size_class(tables[-<i class="n">2</i>].size) &lt;= self._size_class(
+        tables[-<i class="n">1</i>].size
+    ):
+        self._merge(len(tables) - <i class="n">2</i>)
+        tables = self._tables
+
+
+<i class="k">def</i> <i class="d">_size_class</i>(self, size: int) -&gt; int:
+    <i class="k">return</i> (size // self._limit).bit_length()
+
+
+<i class="k">def</i> <i class="d">_disk_estimate</i>(self) -&gt; int:
+    <i class="k">assert</i> self._log <i class="k">is</i> <i class="k">not</i> <i class="k">None</i>
+    <i class="k">return</i> sum(t.size <i class="k">for</i> t <i class="k">in</i> self._tables) + self._log.size + _BUDGET_MARGIN
+
+
+<i class="k">def</i> <i class="d">_budget</i>(self, memtables: int) -&gt; int:
+    <i class="k">return</i> <i class="n">3</i> * self._live + memtables * self._limit + _BUDGET_SLACK
+
+
+<i class="k">def</i> <i class="d">_compact_all</i>(self) -&gt; <i class="k">None</i>:
+    self._flush()
+    <i class="k">if</i> len(self._tables) &gt; <i class="n">1</i>:
+        self._merge(<i class="n">0</i>)</code></pre></div>
+</div>
+<div class="v" data-v="3" data-side="A">
+<h3>ancient-powers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: ancient-powers"><p>You read the name <code>_flush_and_merge_if_needed</code>, and it is clear at once what will happen. The code reads the same way: if it is needed, we go inside the <code>if</code>, there is a memtable, so we flush it, then we merge the chosen files. <code>count_files_to_merge</code> has a description of how it counts the files and what the merge policy is. The plugin's code is easier to read here by a huge margin.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: ancient-powers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71</pre><pre class="code"><code><i class="k">def</i> <i class="d">_flush_and_merge_if_needed</i>(self) -&gt; <i class="k">None</i>:
+    <i class="s">"""Flushes a non-empty memtable and merges as the merge policy says, if needed now.</i>
+
+<i class="s">    Runs under _write_lock, or in open before any other thread can reach the store.</i>
+<i class="s">    Raises what _flush and _merge_newest_files raise.</i>
+<i class="s">    """</i>
+    <i class="k">if</i> flush_or_merge_needed(
+        self._log.size,
+        sum(sorted_file.size <i class="k">for</i> sorted_file <i class="k">in</i> self._sorted_files),
+        self._live_bytes,
+        self._memtable_limit_bytes,
+    ):
+        <i class="k">if</i> self._memtable:
+            self._flush()
+        self._merge_chosen_files()
+
+
+<i class="k">def</i> <i class="d">_merge_chosen_files</i>(self) -&gt; <i class="k">None</i>:
+    <i class="s">"""Merges the newest sorted files that count_files_to_merge picks, if any."""</i>
+    count = count_files_to_merge(
+        [sorted_file.size <i class="k">for</i> sorted_file <i class="k">in</i> self._sorted_files],
+        self._live_bytes,
+        self._memtable_limit_bytes,
+    )
+    <i class="k">if</i> count &gt; <i class="n">0</i>:
+        self._merge_newest_files(count)
+
+
+<i class="k">def</i> <i class="d">flush_or_merge_needed</i>(
+    log_bytes: int, total_sorted_file_bytes: int, live_bytes: int, memtable_limit_bytes: int
+) -&gt; bool:
+    <i class="s">"""Returns whether the log is full or the sorted files are over their limit.</i>
+
+<i class="s">    Deletes shrink the live data without growing the log, so the store asks this after every</i>
+<i class="s">    write, not only when the log is full.</i>
+<i class="s">    """</i>
+    <i class="k">return</i> log_bytes &gt;= memtable_limit_bytes <i class="k">or</i> total_sorted_file_bytes &gt; sorted_files_limit_bytes(
+        live_bytes, memtable_limit_bytes
+    )
+
+
+<i class="k">def</i> <i class="d">count_files_to_merge</i>(
+    sorted_file_sizes: Sequence[int], live_bytes: int, memtable_limit_bytes: int
+) -&gt; int:
+    <i class="s">"""Returns how many of the newest sorted files to merge into one; 0 means none.</i>
+
+<i class="s">    sorted_file_sizes is newest first. When the files are over sorted_files_limit_bytes, all</i>
+<i class="s">    of them: that drops all dead data. Otherwise, j + 1 for the largest j &gt;= 1 whose file is</i>
+<i class="s">    no larger than all newer files together. That keeps each file larger than all newer files</i>
+<i class="s">    together, so sizes at least double going older, there are about log2(total / memtable)</i>
+<i class="s">    files, and each byte is rewritten about that many times.</i>
+<i class="s">    """</i>
+    <i class="k">if</i> sum(sorted_file_sizes) &gt; sorted_files_limit_bytes(live_bytes, memtable_limit_bytes):
+        <i class="k">return</i> len(sorted_file_sizes)
+    files_to_merge = <i class="n">0</i>
+    newer_files_bytes = <i class="n">0</i>
+    <i class="k">for</i> index, size <i class="k">in</i> enumerate(sorted_file_sizes):
+        <i class="k">if</i> index &gt;= <i class="n">1</i> <i class="k">and</i> size &lt;= newer_files_bytes:
+            files_to_merge = index + <i class="n">1</i>
+        newer_files_bytes += size
+    <i class="k">return</i> files_to_merge
+
+
+<i class="k">def</i> <i class="d">sorted_files_limit_bytes</i>(live_bytes: int, memtable_limit_bytes: int) -&gt; int:
+    <i class="s">"""Returns the most bytes the sorted files may hold once a write's flush and merges end.</i>
+
+<i class="s">    With the log under memtable_limit_bytes, this keeps the directory within the disk bound:</i>
+<i class="s">    3 x live + 3 x memtable_limit_bytes + 1 MiB while open, one memtable_limit_bytes less</i>
+<i class="s">    after close, when the log is empty.</i>
+<i class="s">    """</i>
+    <i class="k">return</i> <i class="n">2</i> * live_bytes + <i class="n">2</i> * memtable_limit_bytes + SPACE_MARGIN_BYTES</code></pre></div>
+</div>
+</div>
+</section>
+<section id="read-log">
+<h2>3. Read the log after a crash</h2>
+<p>The code reads all complete records from the log and drops the last one if a crash cut it off in the middle.</p>
+<div class="bar">
+<div class="seg pick" role="group" aria-label="Whose code to show"><button data-v="1">Plain Claude</button><button data-v="2">Superpowers</button><button data-v="3">ancient-powers</button></div>
+<small>Keys 1, 2, 3</small>
+<div class="seg view" role="group" aria-label="View"><button data-view="one">One at a time</button><button data-view="side">Side by side</button></div>
+</div>
+<div class="vs">
+<div class="v" data-v="1" data-side="B">
+<h3>Plain Claude</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Plain Claude"><p>The function <code>_replay</code>. A replay of what, a film? We open a file, go through two nested loops, count something old, then <code>_mem_set</code>; fine, that part you can probably still understand. But <code>_decode_payload</code> is very hard to read: there is some adding going on, and it is not clear how it decodes. What are <code>klen</code> and <code>vlen</code>? It is the same in <code>decode</code>: <code>start</code> and <code>end</code> are the start and end of what, and which header is it in <code>HEADER.size</code>?</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Plain Claude"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58</pre><pre class="code"><code><i class="k">def</i> <i class="d">_replay</i>(self, path: str) -&gt; <i class="k">None</i>:
+    <i class="k">try</i>:
+        <i class="k">with</i> open(path, <i class="s">"rb"</i>) <i class="k">as</i> f:
+            data = f.read()
+    <i class="k">except</i> FileNotFoundError:
+        <i class="k">raise</i> CorruptionError(<i class="s">f"log </i>{path!r}<i class="s"> is missing"</i>) <i class="k">from</i> <i class="k">None</i>
+    <i class="k">for</i> ops <i class="k">in</i> _wal.decode(data):
+        <i class="k">for</i> key, value <i class="k">in</i> ops:
+            old = self._lookup(key)
+            self._live += counted_size(key, value) - counted_size(key, old)
+            self._mem_set(key, value)
+
+
+<i class="k">def</i> <i class="d">decode</i>(data: bytes) -&gt; Iterator[list[Op]]:
+    <i class="s">"""Yield the operation groups of a log, stopping at a torn final record."""</i>
+    pos = <i class="n">0</i>
+    size = len(data)
+    view = memoryview(data)
+    <i class="k">while</i> size - pos &gt;= HEADER.size:
+        length, payload_crc, header_crc = HEADER.unpack_from(data, pos)
+        <i class="k">if</i> zlib.crc32(view[pos : pos + <i class="n">8</i>]) != header_crc:
+            <i class="k">raise</i> CorruptionError(<i class="s">"log record header checksum mismatch"</i>)
+        start = pos + HEADER.size
+        end = start + length
+        <i class="k">if</i> end &gt; size:
+            <i class="k">return</i>  <i class="c"># torn write at the end of the log</i>
+        <i class="k">if</i> zlib.crc32(view[start:end]) != payload_crc:
+            <i class="k">raise</i> CorruptionError(<i class="s">"log record checksum mismatch"</i>)
+        <i class="k">yield</i> _decode_payload(data, start, end)
+        pos = end
+
+
+<i class="k">def</i> <i class="d">_decode_payload</i>(data: bytes, pos: int, end: int) -&gt; list[Op]:
+    ops: list[Op] = []
+    <i class="k">try</i>:
+        <i class="k">while</i> pos &lt; end:
+            op = data[pos]
+            <i class="k">if</i> op == OP_PUT:
+                _, klen, vlen = _PUT.unpack_from(data, pos)
+                pos += _PUT.size
+                key = data[pos : pos + klen]
+                pos += klen
+                value: bytes | <i class="k">None</i> = data[pos : pos + vlen]
+                pos += vlen
+            <i class="k">elif</i> op == OP_DELETE:
+                _, klen = _DEL.unpack_from(data, pos)
+                pos += _DEL.size
+                key = data[pos : pos + klen]
+                pos += klen
+                value = <i class="k">None</i>
+            <i class="k">else</i>:
+                <i class="k">raise</i> CorruptionError(<i class="s">"unknown log operation"</i>)
+            <i class="k">if</i> pos &gt; end <i class="k">or</i> <i class="k">not</i> <i class="n">1</i> &lt;= klen &lt;= <i class="n">1024</i>:
+                <i class="k">raise</i> CorruptionError(<i class="s">"malformed log record"</i>)
+            ops.append((key, value))
+    <i class="k">except</i> (struct.error, IndexError) <i class="k">as</i> exc:
+        <i class="k">raise</i> CorruptionError(<i class="s">"malformed log record"</i>) <i class="k">from</i> exc
+    <i class="k">return</i> ops</code></pre></div>
+</div>
+<div class="v" data-v="2" data-side="C">
+<h3>Superpowers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: Superpowers"><p>Two functions, and the names at least tell me that the first one reads the log and the second one decodes a payload. The second is easier to read than plain Claude's: there is less adding in it. But what the payload is and how exactly it gets decoded is not clear here either. And <code>read_log</code> returns <code>tuple[list[list[Op]], int]</code>: I read this type and don't know what to expect in it.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: Superpowers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54</pre><pre class="code"><code><i class="k">def</i> <i class="d">read_log</i>(path: Path) -&gt; tuple[list[list[Op]], int]:
+    <i class="s">"""Return the complete records of a log and the length of the valid prefix.</i>
+
+<i class="s">    A record that the file ends before is the result of a crash during a write</i>
+<i class="s">    and is dropped. A complete record that fails its checksum is corruption.</i>
+<i class="s">    """</i>
+    <i class="k">try</i>:
+        data = path.read_bytes()
+    <i class="k">except</i> FileNotFoundError <i class="k">as</i> exc:
+        <i class="k">raise</i> CorruptionError(<i class="s">f"log file </i>{path.name}<i class="s"> is missing"</i>) <i class="k">from</i> exc
+    records: list[list[Op]] = []
+    pos = <i class="n">0</i>
+    size = len(data)
+    <i class="k">while</i> size - pos &gt;= _HEADER.size:
+        payload_len, payload_crc, header_crc = _HEADER.unpack_from(data, pos)
+        <i class="k">if</i> zlib.crc32(data[pos : pos + _HEADER_PREFIX.size]) != header_crc:
+            <i class="k">raise</i> CorruptionError(<i class="s">f"log file </i>{path.name}<i class="s">: bad record header at </i>{pos}<i class="s">"</i>)
+        start = pos + _HEADER.size
+        end = start + payload_len
+        <i class="k">if</i> end &gt; size:
+            <i class="k">break</i>  <i class="c"># cut short by a crash</i>
+        payload = data[start:end]
+        <i class="k">if</i> zlib.crc32(payload) != payload_crc:
+            <i class="k">raise</i> CorruptionError(<i class="s">f"log file </i>{path.name}<i class="s">: bad record checksum at </i>{pos}<i class="s">"</i>)
+        records.append(_decode_payload(payload))
+        pos = end
+    <i class="k">return</i> records, pos
+
+
+<i class="k">def</i> <i class="d">_decode_payload</i>(payload: bytes) -&gt; list[Op]:
+    ops: list[Op] = []
+    pos = <i class="n">0</i>
+    end = len(payload)
+    <i class="k">try</i>:
+        <i class="k">while</i> pos &lt; end:
+            kind, key_len, value_len = _OP.unpack_from(payload, pos)
+            pos += _OP.size
+            key = payload[pos : pos + key_len]
+            pos += key_len
+            <i class="k">if</i> kind == _PUT:
+                value: bytes | <i class="k">None</i> = payload[pos : pos + value_len]
+                pos += value_len
+            <i class="k">elif</i> kind == _DELETE <i class="k">and</i> value_len == <i class="n">0</i>:
+                value = <i class="k">None</i>
+            <i class="k">else</i>:
+                <i class="k">raise</i> CorruptionError(<i class="s">"log record holds an unknown operation"</i>)
+            <i class="k">if</i> pos &gt; end <i class="k">or</i> key_len == <i class="n">0</i>:
+                <i class="k">raise</i> CorruptionError(<i class="s">"log record holds a malformed operation"</i>)
+            ops.append((key, value))
+    <i class="k">except</i> struct.error <i class="k">as</i> exc:
+        <i class="k">raise</i> CorruptionError(<i class="s">"log record holds a malformed operation"</i>) <i class="k">from</i> exc
+    <i class="k">if</i> <i class="k">not</i> ops:
+        <i class="k">raise</i> CorruptionError(<i class="s">"log record is empty"</i>)
+    <i class="k">return</i> ops</code></pre></div>
+</div>
+<div class="v" data-v="3" data-side="A">
+<h3>ancient-powers</h3>
+<div class="say" tabindex="0" role="region" aria-label="Comment: ancient-powers"><p><code>read_log</code> has a proper description, and it returns <code>LogContents</code>: from the name you can guess that it is a class with the contents of the log. I see <code>batches</code> and understand that one list of operations is one batch. <code>body_start</code> is the offset plus <code>RECORD_HEADER_SIZE</code>, so it is the start of the record's body and not just the start of something, and <code>key_length</code> and <code>value_length</code> are written out in full. There is a downside too: <code>_decode_body</code> has no description, and it is not very clear what it does. The long names make the code look denser, but it is many times easier to run your eyes over it.</p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Code: ancient-powers"><pre class="nums" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64</pre><pre class="code"><code><i class="k">def</i> <i class="d">read_log</i>(path: Path) -&gt; LogContents:
+    <i class="s">"""Reads every complete record of the log at path.</i>
+
+<i class="s">    The tail an interrupted write leaves is dropped: fewer than 16 bytes after the last</i>
+<i class="s">    record, or a record whose length checksum is right but whose body the file ends before.</i>
+<i class="s">    Reads the whole file into memory.</i>
+
+<i class="s">    Raises:</i>
+<i class="s">        CorruptionError: a complete record fails a checksum, 16 or more bytes after the last</i>
+<i class="s">            record have a wrong length checksum, or a body is not exactly a list of</i>
+<i class="s">            operations of known kinds. The message names the file and the offset.</i>
+<i class="s">        OSError: the file cannot be read, including FileNotFoundError.</i>
+<i class="s">    """</i>
+    <i class="k">with</i> open(path, <i class="s">"rb"</i>) <i class="k">as</i> log_file:
+        content = log_file.read()
+    batches: list[list[Operation]] = []
+    offset = <i class="n">0</i>
+    <i class="k">while</i> len(content) - offset &gt;= RECORD_HEADER_SIZE:
+        length, length_crc, body_crc = struct.unpack_from(<i class="s">"&lt;QII"</i>, content, offset)
+        <i class="k">if</i> length_crc != zlib.crc32(content[offset : offset + <i class="n">8</i>]):
+            <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: wrong record length checksum"</i>)
+        body_start = offset + RECORD_HEADER_SIZE
+        body_end = body_start + length
+        <i class="k">if</i> body_end &gt; len(content):
+            <i class="k">break</i>
+        <i class="k">if</i> body_crc != zlib.crc32(content[body_start:body_end]):
+            <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: wrong record body checksum"</i>)
+        batches.append(_decode_body(path, content, body_start, body_end))
+        offset = body_end
+    <i class="k">return</i> LogContents(batches, offset)
+
+
+<i class="k">def</i> <i class="d">_decode_body</i>(path: Path, content: bytes, start: int, end: int) -&gt; list[Operation]:
+    <i class="k">if</i> end - start &lt; <i class="n">4</i>:
+        <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{start}<i class="s">: record body has no operation count"</i>)
+    (operation_count,) = struct.unpack_from(<i class="s">"&lt;I"</i>, content, start)
+    offset = start + <i class="n">4</i>
+    operations: list[Operation] = []
+    <i class="k">for</i> _ <i class="k">in</i> range(operation_count):
+        <i class="k">if</i> offset + _OPERATION_HEADER_SIZE &gt; end:
+            <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: operation runs past its record"</i>)
+        kind, key_length = struct.unpack_from(<i class="s">"&lt;BH"</i>, content, offset)
+        key_start = offset + _OPERATION_HEADER_SIZE
+        key_end = key_start + key_length
+        <i class="k">if</i> kind == _DELETE:
+            <i class="k">if</i> key_end &gt; end:
+                <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: operation runs past its record"</i>)
+            operations.append((content[key_start:key_end], <i class="k">None</i>))
+            offset = key_end
+        <i class="k">elif</i> kind == _PUT:
+            <i class="k">if</i> key_end + _VALUE_LENGTH_SIZE &gt; end:
+                <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: operation runs past its record"</i>)
+            (value_length,) = struct.unpack_from(<i class="s">"&lt;I"</i>, content, key_end)
+            value_start = key_end + _VALUE_LENGTH_SIZE
+            value_end = value_start + value_length
+            <i class="k">if</i> value_end &gt; end:
+                <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: operation runs past its record"</i>)
+            operations.append((content[key_start:key_end], content[value_start:value_end]))
+            offset = value_end
+        <i class="k">else</i>:
+            <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: unknown operation kind </i>{kind}<i class="s">"</i>)
+    <i class="k">if</i> offset != end:
+        <i class="k">raise</i> CorruptionError(<i class="s">f"</i>{path}<i class="s">: offset </i>{offset}<i class="s">: </i>{end - offset}<i class="s"> bytes after the operations"</i>)
+    <i class="k">return</i> operations</code></pre></div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+
+</footer>
+<script>
+{
+const root=document.documentElement,all=(s,from=document)=>[...from.querySelectorAll(s)];
+const sections=all('section');
+root.classList.add('js');
+
+function show(section,v){
+  all('.v',section).forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  all('.pick button',section).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  // Deep in a long piece, go back to the first line of the new one.
+  const bar=section.querySelector('.bar').offsetHeight,top=section.querySelector('.vs').getBoundingClientRect().top;
+  if(top<bar)scrollBy(0,top-bar);
+}
+function view(side,section){
+  root.classList.toggle('side',side);
+  all('.view button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='side')===side));
+  section?.scrollIntoView();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const section=b.closest('section');
+  if(b.dataset.v)show(section,b.dataset.v);else view(b.dataset.view==='side',section);
+});
+document.addEventListener('keydown',e=>{
+  if(!/^[123]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const section=sections.findLast(s=>s.getBoundingClientRect().top<innerHeight/2);
+  if(section&&!(root.classList.contains('side')&&innerWidth>=1400))show(section,e.key);
+});
+sections.forEach(s=>show(s,'1'));
+view(false);
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+</script>
+</body>
+</html>
